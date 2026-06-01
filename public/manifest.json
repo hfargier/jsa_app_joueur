@@ -1,0 +1,17 @@
+{
+  "name": "JSA Volley Track",
+  "short_name": "JSA-Athlete",
+  "description": "Suivi des performances - JSA Volley",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#ffcc00",
+  "icons": [
+    {
+      "src": "logo_jsa_tigre.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

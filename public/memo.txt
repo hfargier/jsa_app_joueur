@@ -1,0 +1,8 @@
+App.css : (Gardé pour le style global).
+
+Navigation.tsx : Ce composant gère le Header, le sélecteur d'équipe (TeamSwitcher) et les onglets de navigation.
+
+HomeView.tsx : Toute la logique du calendrier et de l'historique des séances.
+              Ce composant gère le Bilan quotidien, le Calendrier et l'affichage de l'historique détaillé.
+
+App.tsx : Ne servira plus que de Routeur et de gestionnaire d'état global (User, Team).
