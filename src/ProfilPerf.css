@@ -1,0 +1,349 @@
+/* =============================================
+   PROFIL WRAPPER
+   ============================================= */
+.profil-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* =============================================
+   CARTE IDENTITÉ
+   ============================================= */
+.profil-identity-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px !important;
+}
+
+.profil-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--jsa-yellow);
+  color: #000;
+  font-size: 1.2rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  letter-spacing: -1px;
+}
+
+.profil-identity-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.profil-fullname {
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: white;
+  margin: 0;
+  letter-spacing: 0.03em;
+}
+
+.profil-pseudo {
+  font-size: 0.7rem;
+  color: #555;
+  font-weight: 600;
+}
+
+.profil-teams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.profil-team-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  background: rgba(255, 204, 0, 0.1);
+  border: 1px solid rgba(255, 204, 0, 0.25);
+  border-radius: 20px;
+  color: var(--jsa-yellow);
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* =============================================
+   DÉTENTES CALCULÉES
+   ============================================= */
+.detente-row {
+  display: flex;
+  gap: 10px;
+}
+
+.detente-chip {
+  flex: 1;
+  background: rgba(255, 204, 0, 0.07);
+  border: 1px solid rgba(255, 204, 0, 0.2);
+  border-radius: 14px;
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.detente-val {
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: var(--jsa-yellow);
+  line-height: 1;
+}
+
+.detente-lbl {
+  font-size: 0.6rem;
+  color: #666;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+/* =============================================
+   LISTE DES MÉTRIQUES
+   ============================================= */
+.metrics-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.metric-card {
+  background: #1a1a1a;
+  border: 1px solid #222;
+  border-radius: 14px;
+  padding: 14px 14px 10px;
+  transition: border-color 0.2s;
+}
+
+.metric-card--active {
+  border-color: rgba(255, 204, 0, 0.4);
+}
+
+/* ── Ligne principale ── */
+.metric-main-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.metric-icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  width: 22px;
+  text-align: center;
+}
+
+.metric-label {
+  flex: 1;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #bbb;
+  min-width: 0;
+}
+
+.metric-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.metric-value-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.metric-value {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: white;
+}
+
+.metric-unit {
+  font-size: 0.62rem;
+  color: #555;
+  font-weight: 600;
+}
+
+.metric-empty {
+  font-size: 1rem;
+  color: #333;
+  font-weight: 700;
+  min-width: 24px;
+  text-align: center;
+}
+
+/* ── Boutons icônes ── */
+.metric-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #2a2a2a;
+  background: #111;
+  color: #444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.metric-btn:disabled {
+  opacity: 0.2;
+  cursor: not-allowed;
+}
+
+.metric-btn--chart:hover:not(:disabled),
+.metric-btn--chart.active {
+  border-color: rgba(255, 204, 0, 0.5);
+  color: var(--jsa-yellow);
+  background: rgba(255, 204, 0, 0.08);
+}
+
+.metric-btn--edit:hover,
+.metric-btn--edit.active {
+  border-color: rgba(255, 204, 0, 0.5);
+  color: var(--jsa-yellow);
+  background: rgba(255, 204, 0, 0.08);
+}
+
+/* ── Date dernière mesure ── */
+.metric-date {
+  display: block;
+  font-size: 0.62rem;
+  color: #3a3a3a;
+  margin-top: 6px;
+  padding-left: 32px;
+}
+
+/* =============================================
+   FORMULAIRE INLINE
+   ============================================= */
+.metric-inline-form {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #252525;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: slideIn 0.18s ease-out;
+}
+
+.metric-inline-date {
+  background: #111;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  color: #888;
+  font-size: 0.78rem;
+  padding: 6px 10px;
+  outline: none;
+  color-scheme: dark;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.metric-inline-date:focus {
+  border-color: rgba(255, 204, 0, 0.4);
+  color: white;
+}
+
+.metric-inline-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.metric-inline-input {
+  flex: 1;
+  background: #111;
+  border: 1.5px solid rgba(255, 204, 0, 0.4);
+  border-radius: 8px;
+  color: white;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 8px 12px;
+  outline: none;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.metric-inline-input:focus {
+  border-color: var(--jsa-yellow);
+  box-shadow: 0 0 0 3px rgba(255, 204, 0, 0.1);
+}
+
+.metric-inline-unit {
+  font-size: 0.72rem;
+  color: #555;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.metric-inline-save {
+  width: 38px;
+  height: 38px;
+  background: var(--jsa-yellow);
+  color: black;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: opacity 0.15s;
+}
+
+.metric-inline-save:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.metric-inline-save:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.metric-calc-hint {
+  font-size: 0.72rem;
+  color: #777;
+  margin: 0;
+}
+
+.metric-calc-hint strong {
+  color: var(--jsa-yellow);
+}
+
+/* =============================================
+   MINI GRAPH
+   ============================================= */
+.metric-chart-area {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #252525;
+  animation: slideIn 0.18s ease-out;
+}
+
+.metric-chart-empty {
+  text-align: center;
+  color: #333;
+  font-size: 0.75rem;
+  font-style: italic;
+  padding: 10px 0;
+  margin: 0;
+}

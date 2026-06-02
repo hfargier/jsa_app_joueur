@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import './App.css';
+import { useState, useEffect } from 'react';
+import confetti from 'canvas-confetti';
+import './Login.css';
 
-// Interface pour le typage et le lien avec App.tsx
 interface LoginProps {
   API: string;
   onLogin: (user: any) => void;
@@ -9,104 +9,115 @@ interface LoginProps {
   showNotification: (message: string, type?: 'success' | 'error') => void;
 }
 
-/**
- * Composant de gestion de l'accès (Connexion / Inscription)
- * Les actions sont logguées côté serveur dans la table JSA_LOGS
- */
 export default function Login({ API, onLogin, showNotification }: LoginProps) {
   const [isRegistering, setIsRegistering] = useState(false);
+  const [registered, setRegistered]       = useState<string | null>(null); // prénom du nouveau joueur
+  const [loading, setLoading]             = useState(false);
 
-  // États pour la connexion et l'inscription
   const [loginData, setLoginData] = useState({ pseudo: '', password: '' });
-  const [regData, setRegData] = useState({
-    prenom: '',
-    nom: '',
-    pseudo: '',
-    password: '',
-    telephone: '',
-  });
+  const [regData, setRegData]     = useState({ prenom: '', nom: '', pseudo: '', password: '' });
 
-  // Gestion de la Connexion
+  // Confetti au montage de l'écran de bienvenue
+  useEffect(() => {
+    if (!registered) return;
+    confetti({ particleCount: 180, spread: 80, origin: { y: 0.5 }, colors: ['#ffcc00', '#ffffff', '#000000'] });
+  }, [registered]);
+
+  // ── Connexion ──────────────────────────────────────────────
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLoading(true);
     try {
-      const res = await fetch(API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'login', ...loginData }),
-      });
-
-      if (!res.ok) throw new Error(`Erreur serveur: ${res.status}`);
-
+      const res  = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'login', ...loginData }) });
       const data = await res.json();
-
       if (data.status === 'success') {
         showNotification(`Bienvenue ${data.user.prenom} !`, 'success');
         onLogin(data.user);
       } else {
-        showNotification('Erreur : ' + data.message, 'error');
+        showNotification(data.message || 'Identifiants incorrects', 'error');
       }
-    } catch (err) {
-      showNotification('Erreur de connexion au serveur', 'error');
-      console.error('Login Error:', err);
+    } catch {
+      showNotification('Impossible de contacter le serveur', 'error');
+    } finally {
+      setLoading(false);
     }
   };
 
-  // Gestion de l'Inscription
+  // ── Inscription ────────────────────────────────────────────
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLoading(true);
     try {
-      // On envoie les données sans team_id. Côté PHP, le joueur sera créé sans équipe (ou équipe par défaut)
-      const res = await fetch(API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'register_player', ...regData }),
-      });
-
-      if (!res.ok) throw new Error(`Erreur serveur: ${res.status}`);
-
+      const res  = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'register_player', ...regData }) });
       const data = await res.json();
-
       if (data.status === 'success') {
-        showNotification(
-          'Compte créé ! Ton coach validera ton équipe prochainement.',
-          'success'
-        );
-
-        setTimeout(() => {
-          setIsRegistering(false);
-        }, 300);
+        setRegistered(regData.prenom);
       } else {
-        showNotification(
-          'Erreur : ' + (data.message || 'Échec inscription'),
-          'error'
-        );
+        showNotification(data.message || 'Échec inscription', 'error');
       }
-    } catch (err) {
+    } catch {
       showNotification('Impossible de contacter le serveur', 'error');
-      console.error('Register Error:', err);
+    } finally {
+      setLoading(false);
     }
   };
 
+  // ── Écran de bienvenue post-inscription ───────────────────
+  if (registered) {
+    return (
+      <div className="login-wrapper view-fade">
+        <div className="login-card welcome-card">
+          <div className="welcome-logo-wrap">
+            <img src="./logo_jsa_tigre.png" alt="JSA" className="welcome-logo" />
+          </div>
+
+          <div className="welcome-emoji">🏐</div>
+
+          <h2 className="welcome-title">
+            Bienvenue<br />
+            <span className="welcome-name">{registered} !</span>
+          </h2>
+
+          <p className="welcome-msg">
+            Ton compte a bien été créé.<br />
+            Ton coach va t'affecter à ton équipe très prochainement.<br />
+            Tu recevras un accès complet dès validation.
+          </p>
+
+          <div className="welcome-badge">
+            <span>✅ Compte en attente de validation</span>
+          </div>
+
+          <button
+            className="btn-submit"
+            onClick={() => { setRegistered(null); setIsRegistering(false); setRegData({ prenom: '', nom: '', pseudo: '', password: '' }); }}
+          >
+            SE CONNECTER
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Formulaires connexion / inscription ───────────────────
   return (
-    <div className="container view-fade">
-      <div className="card login-card">
-        <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-        <img src="./logo_jsa_tigre.png" alt="Logo" className="nav-logo" />
+    <div className="login-wrapper view-fade">
+      <div className="login-card">
+        <div className="login-logo-wrap">
+          <img src="./logo_jsa_tigre.png" alt="Logo JSA" className="login-logo" />
         </div>
 
         {!isRegistering ? (
-          /* FORMULAIRE DE CONNEXION */
+          /* CONNEXION */
           <form onSubmit={handleLogin}>
-            <h2 className="yellow">CONNEXION</h2>
+            <h2 className="login-title">Connexion</h2>
+
             <input
               className="input-field"
               placeholder="Pseudo"
               autoComplete="username"
               value={loginData.pseudo}
-              onChange={(e) =>
-                setLoginData({ ...loginData, pseudo: e.target.value })
-              }
+              onChange={e => setLoginData({ ...loginData, pseudo: e.target.value })}
               required
             />
             <input
@@ -115,52 +126,48 @@ export default function Login({ API, onLogin, showNotification }: LoginProps) {
               placeholder="Mot de passe"
               autoComplete="current-password"
               value={loginData.password}
-              onChange={(e) =>
-                setLoginData({ ...loginData, password: e.target.value })
-              }
+              onChange={e => setLoginData({ ...loginData, password: e.target.value })}
               required
             />
-            <button type="submit" className="btn-submit">
-              SE CONNECTER
+
+            <button type="submit" className="btn-submit" disabled={loading}>
+              {loading ? 'Connexion…' : 'SE CONNECTER'}
             </button>
-            <p className="switch-auth" onClick={() => setIsRegistering(true)}>
-              Pas de compte ?{' '}
-              <span className="yellow" style={{ cursor: 'pointer' }}>
+
+            <p className="switch-auth">
+              Pas encore de compte ?{' '}
+              <button type="button" className="switch-link" onClick={() => setIsRegistering(true)}>
                 S'inscrire
-              </span>
+              </button>
             </p>
           </form>
         ) : (
-          /* FORMULAIRE D'INSCRIPTION */
+          /* INSCRIPTION */
           <form onSubmit={handleRegister}>
-            <h2 className="yellow">INSCRIPTION</h2>
-            <div className="input-row" style={{ display: 'flex', gap: '10px' }}>
+            <h2 className="login-title">Créer un compte</h2>
+
+            <div className="input-row-2">
               <input
                 className="input-field"
                 placeholder="Prénom"
                 value={regData.prenom}
-                onChange={(e) =>
-                  setRegData({ ...regData, prenom: e.target.value })
-                }
+                onChange={e => setRegData({ ...regData, prenom: e.target.value })}
                 required
               />
               <input
                 className="input-field"
                 placeholder="Nom"
                 value={regData.nom}
-                onChange={(e) =>
-                  setRegData({ ...regData, nom: e.target.value })
-                }
+                onChange={e => setRegData({ ...regData, nom: e.target.value })}
                 required
               />
             </div>
+
             <input
               className="input-field"
-              placeholder="Pseudo"
+              placeholder="Pseudo (identifiant de connexion)"
               value={regData.pseudo}
-              onChange={(e) =>
-                setRegData({ ...regData, pseudo: e.target.value })
-              }
+              onChange={e => setRegData({ ...regData, pseudo: e.target.value })}
               required
             />
             <input
@@ -169,80 +176,27 @@ export default function Login({ API, onLogin, showNotification }: LoginProps) {
               placeholder="Mot de passe"
               autoComplete="new-password"
               value={regData.password}
-              onChange={(e) =>
-                setRegData({ ...regData, password: e.target.value })
-              }
+              onChange={e => setRegData({ ...regData, password: e.target.value })}
               required
             />
-            <input
-              className="input-field"
-              type="tel"
-              placeholder="Téléphone"
-              value={regData.telephone}
-              onChange={(e) =>
-                setRegData({ ...regData, telephone: e.target.value })
-              }
-            />
 
-            <p
-              style={{
-                fontSize: '0.75rem',
-                color: '#888',
-                fontStyle: 'italic',
-                marginBottom: '15px',
-                textAlign: 'center',
-              }}
-            >
-              Ton équipe te sera attribuée par l'administrateur après validation
-              de ton compte.
+            <p className="register-hint">
+              Ton équipe te sera attribuée par ton coach après validation de ton compte.
             </p>
 
-            <button type="submit" className="btn-submit">
-              CRÉER MON COMPTE
+            <button type="submit" className="btn-submit" disabled={loading}>
+              {loading ? 'Création…' : 'CRÉER MON COMPTE'}
             </button>
-            <p className="switch-auth" onClick={() => setIsRegistering(false)}>
+
+            <p className="switch-auth">
               Déjà un compte ?{' '}
-              <span className="yellow" style={{ cursor: 'pointer' }}>
+              <button type="button" className="switch-link" onClick={() => setIsRegistering(false)}>
                 Se connecter
-              </span>
+              </button>
             </p>
           </form>
         )}
       </div>
-
-      <style>{`
-        .switch-auth { margin-top: 15px; font-size: 0.8rem; color: #888; text-align: center; }
-        .yellow { color: #ffcc00; }
-        .input-field { 
-          width: 100%; 
-          padding: 10px; 
-          margin-bottom: 10px; 
-          background: #222; 
-          border: 1px solid #444; 
-          color: white; 
-          border-radius: 5px; 
-          box-sizing: border-box; 
-          font-family: inherit;
-        }
-        .input-field:focus {
-          border-color: #ffcc00;
-          outline: none;
-        }
-        .btn-submit { 
-          width: 100%; 
-          padding: 12px; 
-          background: #ffcc00; 
-          color: black; 
-          font-weight: bold; 
-          border: none; 
-          border-radius: 5px; 
-          cursor: pointer; 
-          transition: transform 0.1s;
-        }
-        .btn-submit:active {
-          transform: scale(0.98);
-        }
-      `}</style>
     </div>
   );
 }

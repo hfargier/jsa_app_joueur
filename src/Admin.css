@@ -1,0 +1,781 @@
+/* =============================================
+   COMMUN ADMIN
+   ============================================= */
+.admin-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 14px;
+}
+
+.admin-section-title.warning {
+  color: #ff4444;
+}
+
+.is-loading {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* Boutons retour */
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid #333;
+  color: #888;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+  margin-bottom: 18px;
+}
+
+.btn-back:hover {
+  color: white;
+  border-color: #555;
+}
+
+/* Input texte générique */
+.input-field {
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 10px;
+  color: white;
+  padding: 10px 14px;
+  font-size: 0.88rem;
+  font-family: 'Segoe UI', sans-serif;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.input-field:focus {
+  border-color: var(--jsa-yellow);
+}
+
+.input-field::placeholder {
+  color: #555;
+}
+
+/* =============================================
+   CRÉER UNE ÉQUIPE
+   ============================================= */
+.create-team-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-create-team {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px;
+  background: #1a1a1a;
+  border: 1.5px dashed #333;
+  border-radius: 12px;
+  color: #888;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.btn-create-team:hover {
+  border-color: var(--jsa-yellow);
+  color: var(--jsa-yellow);
+}
+
+.create-team-form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.btn-create-team-submit {
+  width: auto;
+  padding: 10px 20px;
+  border-radius: 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* =============================================
+   ADMIN PLAYERS — SECTION ATTENTE
+   ============================================= */
+.admin-management-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.waiting-room-section {
+  background: rgba(255, 68, 68, 0.04);
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 68, 68, 0.2);
+}
+
+.waiting-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.player-card {
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-left: 3px solid #ff4444;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.p-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.p-name {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.88rem;
+}
+
+.p-pseudo {
+  color: #555;
+  font-size: 0.7rem;
+  margin-top: 2px;
+}
+
+.p-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.p-btn {
+  width: 26px;
+  height: 26px;
+  background: #111;
+  border: 1px solid #2a2a2a;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+  color: #555;
+}
+
+.p-btn--eye:hover  { color: var(--jsa-yellow); border-color: rgba(255,204,0,0.4); }
+.p-btn--del:hover  { color: #ef4444; border-color: rgba(239,68,68,0.4); }
+
+.p-password-reveal {
+  font-size: 0.72rem;
+  color: var(--jsa-yellow);
+  background: rgba(255,204,0,0.07);
+  border: 1px solid rgba(255,204,0,0.2);
+  border-radius: 6px;
+  padding: 4px 8px;
+  margin-bottom: 8px;
+  font-family: monospace;
+  letter-spacing: 0.05em;
+}
+
+.player-pwd-inline {
+  font-size: 0.65rem;
+  color: var(--jsa-yellow);
+  font-family: monospace;
+  margin-top: 2px;
+}
+
+.vivier-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.quick-add-select {
+  width: 100%;
+  background: #1a1a1a;
+  color: var(--jsa-yellow);
+  border: 1px solid #333;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.quick-add-select:focus {
+  border-color: var(--jsa-yellow);
+}
+
+/* =============================================
+   ADMIN PLAYERS — WORKSPACE DRAG & DROP
+   ============================================= */
+.transfer-workspace {
+  /* conteneur neutre */
+}
+
+.workspace-flex {
+  display: flex;
+  gap: 12px;
+  min-height: 420px;
+}
+
+.col-panel {
+  flex: 1;
+  background: #111;
+  border: 1px solid #2a2a2a;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0; /* évite le débordement flex */
+}
+
+.col-head {
+  padding: 12px 14px;
+  border-bottom: 1px solid #222;
+  background: #161616;
+}
+
+.head-title {
+  color: var(--jsa-yellow);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #1e1e1e;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid #333;
+  color: #666;
+}
+
+.search-box input {
+  background: transparent;
+  border: none;
+  color: white;
+  outline: none;
+  font-size: 0.82rem;
+  width: 100%;
+}
+
+.search-box input::placeholder {
+  color: #444;
+}
+
+.scroll-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #2a2a2a transparent;
+}
+
+.scroll-container::-webkit-scrollbar {
+  width: 4px;
+}
+
+.scroll-container::-webkit-scrollbar-thumb {
+  background: #2a2a2a;
+  border-radius: 4px;
+}
+
+.draggable-item {
+  background: #1c1c1c;
+  border: 1px solid #222;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  cursor: grab;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background 0.15s, border-color 0.15s;
+  user-select: none;
+}
+
+.draggable-item:active {
+  cursor: grabbing;
+}
+
+.draggable-item:hover {
+  background: #232323;
+  border-color: rgba(255, 204, 0, 0.4);
+}
+
+.draggable-item.new-recruit {
+  border-left: 3px solid #ff4444;
+}
+
+.draggable-item .info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.draggable-item .name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ddd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.draggable-item .teams-tag {
+  font-size: 0.66rem;
+  color: #444;
+  margin-top: 2px;
+}
+
+.icon-move {
+  color: #333;
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+
+/* Colonne cible (drop zone) */
+.col-panel.target .col-head {
+  padding: 10px 14px;
+}
+
+.team-selector-nav {
+  width: 100%;
+  padding: 9px 12px;
+  background: var(--jsa-yellow);
+  color: black;
+  border: none;
+  border-radius: 8px;
+  font-weight: 900;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  cursor: pointer;
+  outline: none;
+}
+
+.drop-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  transition: background 0.2s;
+}
+
+.drop-box.disabled {
+  background: rgba(0, 0, 0, 0.3);
+  opacity: 0.4;
+}
+
+.msg-center {
+  margin: auto;
+  color: #333;
+  font-style: italic;
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 20px;
+  line-height: 1.6;
+}
+
+.member-row {
+  background: #1a1a1a;
+  border: 1px solid #252525;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.member-row .name {
+  font-size: 0.85rem;
+  color: #ddd;
+  font-weight: 500;
+}
+
+.btn-del {
+  color: #333;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.15s;
+}
+
+.btn-del:hover {
+  color: #ff4444;
+}
+
+/* =============================================
+   ADMIN LOGS
+   ============================================= */
+.admin-logs-wrapper {
+  color: #e0e0e0;
+}
+
+.logs-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.logs-header-right {
+  text-align: right;
+}
+
+.logs-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+  color: var(--jsa-yellow);
+  font-size: 1rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  margin: 0 0 2px;
+}
+
+.logs-count {
+  font-size: 0.7rem;
+  color: #555;
+}
+
+/* Barre de filtres */
+.filters-card {
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 14px;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.filters-card-bottom {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.filter-group label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: #444;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.filter-group select,
+.filter-group input[type="date"] {
+  background: #111;
+  border: 1px solid #2a2a2a;
+  color: white;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  outline: none;
+  transition: border-color 0.2s;
+  color-scheme: dark;
+}
+
+.filter-group select:focus,
+.filter-group input[type="date"]:focus {
+  border-color: var(--jsa-yellow);
+}
+
+.filter-status-ok  { color: #22c55e !important; }
+.filter-status-ko  { color: #ef4444 !important; }
+
+.btn-refresh {
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  color: var(--jsa-yellow);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  transition: background 0.15s, border-color 0.15s;
+  flex-shrink: 0;
+}
+
+.btn-refresh:hover:not(:disabled) {
+  background: #252525;
+  border-color: #444;
+}
+
+.btn-refresh:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@keyframes spin-log {
+  to { transform: rotate(360deg); }
+}
+
+.spin {
+  animation: spin-log 0.9s linear infinite;
+}
+
+/* Timeline des logs */
+.logs-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 600px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #2a2a2a transparent;
+}
+
+.logs-list-container::-webkit-scrollbar {
+  width: 3px;
+}
+
+.logs-list-container::-webkit-scrollbar-thumb {
+  background: #2a2a2a;
+}
+
+.logs-empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: #333;
+  font-style: italic;
+  font-size: 0.85rem;
+}
+
+.log-card {
+  background: #1a1a1a;
+  border: 1px solid #222;
+  border-left: 3px solid #2a2a2a;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.log-card.border-ok  { border-left-color: rgba(34, 197, 94, 0.3); }
+.log-card.border-err { border-left-color: #ef4444; background: #1f1515; }
+
+.log-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.log-type-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.action-name {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.log-time {
+  font-size: 0.62rem;
+  color: #3a3a3a;
+  font-family: monospace;
+}
+
+.log-card-body {
+  /* conteneur corps */
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.user-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--jsa-yellow);
+}
+
+.ip-badge {
+  font-size: 0.6rem;
+  color: #3a3a3a;
+  font-family: monospace;
+}
+
+.log-msg {
+  font-size: 0.82rem;
+  color: #aaa;
+  margin: 2px 0 0;
+  line-height: 1.4;
+}
+
+.payload-box {
+  margin-top: 10px;
+  background: #0a0a0a;
+  border: 1px solid #1e1e1e;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.payload-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.55rem;
+  color: #333;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.payload-box pre {
+  font-size: 0.68rem;
+  color: #00e676;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-family: monospace;
+  opacity: 0.85;
+  line-height: 1.5;
+}
+
+/* =============================================
+   ADMIN EVAL
+   ============================================= */
+.admin-eval-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.admin-eval-title {
+  color: var(--jsa-yellow);
+  font-size: 1rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.admin-form-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.admin-add-box {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.admin-add-box .input-field {
+  flex: 1;
+}
+
+.admin-add-box .btn-submit {
+  width: auto;
+  padding: 0 18px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.criteria-list {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.critere-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-left: 3px solid var(--jsa-yellow);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.critere-row-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #eee;
+}
+
+.critere-row-cat {
+  font-size: 0.65rem;
+  color: var(--jsa-yellow);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 2px;
+}
+
+.btn-del-crit {
+  background: none;
+  border: none;
+  color: #3a3a3a;
+  cursor: pointer;
+  padding: 4px;
+  transition: color 0.15s;
+  flex-shrink: 0;
+}
+
+.btn-del-crit:hover {
+  color: #ef4444;
+}

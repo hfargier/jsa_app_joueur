@@ -1,0 +1,369 @@
+/* =============================================
+   LOADER
+   ============================================= */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spinner {
+  animation: spin 0.9s linear infinite;
+}
+
+.loader-full {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  color: var(--jsa-yellow);
+  gap: 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* =============================================
+   LABEL DE SEMAINE
+   ============================================= */
+.week-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #555;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin: 0 0 10px 2px;
+}
+
+/* =============================================
+   CARDS PROCHAINS ÉVÉNEMENTS (scroll horizontal)
+   ============================================= */
+.upcoming-scroll {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.upcoming-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.upcoming-card {
+  flex: 0 0 130px;
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 16px;
+  padding: 14px 12px 12px;
+  position: relative;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.2s;
+}
+
+.upcoming-card.border-waiting {
+  border-color: rgba(255, 152, 0, 0.5);
+  box-shadow: 0 0 12px rgba(255, 152, 0, 0.1);
+}
+
+.up-date {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+
+.up-team-tag {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.62rem;
+  color: var(--jsa-yellow);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+
+.up-type {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #ccc;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.up-info {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  color: #666;
+  margin-top: 2px;
+}
+
+/* Boutons 👍 / 👎 compacts */
+.up-actions-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.up-btn-thumb {
+  flex: 1;
+  background: #252525;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 6px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #666;
+  transition: all 0.15s ease;
+}
+
+.up-btn-thumb:hover {
+  border-color: #555;
+  color: white;
+}
+
+.up-thumb-up.active {
+  background: rgba(34, 197, 94, 0.15);
+  border-color: #22c55e;
+  color: #22c55e;
+}
+
+.up-thumb-down.active {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+/* Pastille statut (coin haut-droit) */
+.up-status-dot {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.up-status-dot.présent  { background: rgba(34, 197, 94, 0.25); color: #22c55e; }
+.up-status-dot.absent   { background: rgba(239, 68, 68, 0.25); color: #ef4444; }
+.up-status-dot.en-attente {
+  background: rgba(255, 152, 0, 0.25);
+  color: #ff9800;
+  animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 152, 0, 0.4); }
+  50%       { box-shadow: 0 0 0 5px rgba(255, 152, 0, 0); }
+}
+
+/* =============================================
+   CALENDRIER ÉVÉNEMENTS — ajouts spécifiques
+   (les styles de base viennent de HomeView.css)
+   ============================================= */
+.has-event-circle abbr {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 204, 0, 0.15);
+  border-radius: 50%;
+}
+
+.event-indicators-wrapper {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.wait-icon-calendar {
+  color: #ff9800;
+  display: block;
+}
+
+/* =============================================
+   LISTE DÉTAIL DU JOUR SÉLECTIONNÉ
+   ============================================= */
+.events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.event-detail-card {
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-left: 3px solid var(--jsa-yellow);
+  border-radius: 16px;
+  padding: 16px;
+  animation: slideIn 0.2s ease-out;
+}
+
+.event-detail-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.badge-event {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge-event.match {
+  background: rgba(255, 204, 0, 0.15);
+  color: var(--jsa-yellow);
+  border: 1px solid rgba(255, 204, 0, 0.35);
+}
+
+.badge-event.entraînement,
+.badge-event.autre,
+.badge-event.tournoi {
+  background: rgba(255, 255, 255, 0.07);
+  color: #aaa;
+  border: 1px solid #333;
+}
+
+.event-team-name {
+  color: var(--jsa-yellow);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.event-time {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #777;
+  font-size: 0.78rem;
+  margin-left: auto;
+}
+
+.event-detail-title {
+  font-size: 1rem;
+  font-weight: 900;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin: 0 0 6px;
+}
+
+.event-detail-location {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: #888;
+  margin-bottom: 14px;
+}
+
+/* Boutons PRÉSENT / ABSENT */
+.presence-toggle-group {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.btn-pres {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: 10px;
+  border: 1.5px solid #333;
+  background: #111;
+  color: #777;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-pres:hover {
+  border-color: #555;
+  color: white;
+}
+
+.btn-pres.is-present {
+  background: rgba(34, 197, 94, 0.15);
+  border-color: #22c55e;
+  color: #22c55e;
+}
+
+.btn-pres.is-absent {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+.btn-cancel-presence {
+  background: none;
+  border: none;
+  color: #555;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  transition: color 0.15s;
+  width: 100%;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.btn-cancel-presence:hover {
+  color: #999;
+}
+
+/* Aucun événement */
+.no-events-msg {
+  color: #3a3a3a;
+  font-size: 0.75rem;
+  font-style: italic;
+  padding: 4px 2px;
+}

@@ -17,7 +17,7 @@ body {
 .content-container {
   max-width: 480px;
   margin: auto;
-  padding: 20px;
+  padding: 20px 20px calc(72px + env(safe-area-inset-bottom, 0px));
 }
 
 .card {

@@ -6,3 +6,11 @@ HomeView.tsx : Toute la logique du calendrier et de l'historique des séances.
               Ce composant gère le Bilan quotidien, le Calendrier et l'affichage de l'historique détaillé.
 
 App.tsx : Ne servira plus que de Routeur et de gestionnaire d'état global (User, Team).
+
+Auth : login/register + persistance session localStorage
+Bilan séance : 5 critères de notation + commentaires + calendrier historique interactif
+Auto-éval : sélection de formulaires, saisie curseurs, graphiques Recharts avec double filtrage
+Événements : calendrier matchs/entraînements + RSVP présence/absence
+Admin : gestion joueurs/équipes, logs d'activité, CRUD formulaires d'évaluation
+PWA : installable, OneSignal push notifications
+Design : dark theme, accent jaune JSA (#FFCC00), mobile-first 480px

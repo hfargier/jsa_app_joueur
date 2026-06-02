@@ -1,4 +1,4 @@
-import React from 'react';
+import { Home, BarChart2, CalendarDays, Settings } from 'lucide-react';
 import './Navigation.css';
 
 interface NavigationProps {
@@ -13,65 +13,98 @@ interface NavigationProps {
   handleLogout: () => void;
   hasNotification: boolean;
   showToast: (m: string, t: any) => void;
+  onOpenProfil: () => void;
 }
+
+const NAV_TABS = [
+  { id: 'home',       label: 'Séance',   Icon: Home },
+  { id: 'evaluation', label: 'Auto-éval', Icon: BarChart2 },
+  { id: 'events',     label: 'Planning',  Icon: CalendarDays },
+] as const;
 
 export default function Navigation({
   user, activeTeam, setActiveTeam, mainView, setMainView, setEvalStep,
-  deferredPrompt, handleInstallClick, handleLogout, hasNotification, showToast
+  deferredPrompt, handleInstallClick, handleLogout, hasNotification, showToast,
+  onOpenProfil,
 }: NavigationProps) {
+
+  const isAdmin = user.role === 'admin' || user.pseudo === 'coach';
+
+  const handleTab = (id: string) => {
+    setMainView(id);
+    if (id === 'evaluation') setEvalStep('hub');
+  };
+
   return (
-    <header className="main-header">
-      <div className="header-top-row">
+    <>
+      {/* ─── HEADER MINIMALISTE ─── */}
+      <header className="main-header">
         <div className="nav-brand">
-          <img src="./logo_jsa_tigre.png" alt="Logo" className="nav-logo" />
+          <img src="./logo_jsa_tigre.png" alt="JSA" className="nav-logo" />
           <div className="nav-user-meta">
-            <span className="nav-user-name">{user.prenom} {user.nom}</span>
-            <div className="team-switcher">
-              {user.all_teams && user.all_teams.length > 0 ? (
-                <select
-                  className="nav-team-select"
-                  value={activeTeam?.id || ''}
-                  onChange={(e) => {
-                    const selected = user.all_teams.find((t: any) => t.id === parseInt(e.target.value));
-                    setActiveTeam(selected);
-                    showToast(`Équipe : ${selected.nom_equipe}`, 'success');
-                  }}
-                >
-                  {user.all_teams.map((t: any) => (
-                    <option key={t.id} value={t.id}>{t.nom_equipe}</option>
-                  ))}
-                </select>
-              ) : (
-                <span className="nav-user-team" style={{ color: '#ff4444' }}>Sans équipe</span>
-              )}
-            </div>
+            <button className="nav-user-name nav-user-btn" onClick={onOpenProfil}>
+              {user.prenom} {user.nom.toUpperCase()}
+            </button>
+            {user.all_teams?.length > 0 ? (
+              <select
+                className="nav-team-select"
+                value={activeTeam?.id || ''}
+                onChange={e => {
+                  const selected = user.all_teams.find((t: any) => t.id === parseInt(e.target.value));
+                  setActiveTeam(selected);
+                  showToast(`Équipe : ${selected.nom_equipe}`, 'success');
+                }}
+              >
+                {user.all_teams.map((t: any) => (
+                  <option key={t.id} value={t.id}>{t.nom_equipe}</option>
+                ))}
+              </select>
+            ) : (
+              <span className="nav-no-team">Sans équipe</span>
+            )}
           </div>
         </div>
-        <div className="header-right-actions">
-          {deferredPrompt && (
-            <button className="btn-install-pwa" onClick={handleInstallClick}>INSTALLER</button>
-          )}
-          <button className="btn-deconnexion" onClick={handleLogout}>DÉCONNEXION</button>
-        </div>
-      </div>
 
-      <nav className="header-nav-bar">
-        <button className={mainView === 'home' ? 'nav-link active' : 'nav-link'} onClick={() => setMainView('home')}>
-          MA SÉANCE
-        </button>
-        <button className={mainView === 'evaluation' ? 'nav-link active' : 'nav-link'} onClick={() => { setMainView('evaluation'); setEvalStep('hub'); }}>
-          AUTO-EVAL
-        </button>
-        <button className={mainView === 'events' ? 'nav-link active' : 'nav-link'} onClick={() => setMainView('events')} style={{ position: 'relative' }}>
-          MES ÉVÉNEMENTS
-          {hasNotification && <span className="nav-badge-notify">!</span>}
-        </button>
-        {(user.role === 'admin' || user.pseudo === 'coach') && (
-          <button className={mainView === 'admin' ? 'nav-link admin active' : 'nav-link admin'} onClick={() => setMainView('admin')}>
-            ⚙️ ADMIN
+        <div className="nav-header-actions">
+          {deferredPrompt && (
+            <button className="btn-install-pwa" onClick={handleInstallClick}>
+              ⬇ App
+            </button>
+          )}
+          <button className="btn-deconnexion" onClick={handleLogout}>
+            Quitter
+          </button>
+        </div>
+      </header>
+
+      {/* ─── BOTTOM TAB BAR ─── */}
+      <nav className="bottom-tab-bar">
+        {NAV_TABS.map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            className={`tab-item ${mainView === id ? 'active' : ''}`}
+            onClick={() => handleTab(id)}
+          >
+            <span className="tab-icon-wrap">
+              <Icon size={22} strokeWidth={mainView === id ? 2.5 : 1.8} />
+              {id === 'events' && hasNotification && <span className="tab-badge" />}
+            </span>
+            <span className="tab-label">{label}</span>
+          </button>
+        ))}
+
+        {isAdmin && (
+          <button
+            className={`tab-item ${mainView === 'admin' ? 'active' : ''}`}
+            onClick={() => handleTab('admin')}
+          >
+            <span className="tab-icon-wrap">
+              <Settings size={22} strokeWidth={mainView === 'admin' ? 2.5 : 1.8} />
+            </span>
+            <span className="tab-label">Admin</span>
           </button>
         )}
       </nav>
-    </header>
+    </>
   );
 }

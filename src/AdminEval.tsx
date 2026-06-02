@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Trash2, Plus, ArrowLeft } from 'lucide-react';
+import './Admin.css';
 
-// --- INTERFACE ---
 interface AdminEvalProps {
   API: string;
   onBack: () => void;
@@ -13,28 +13,24 @@ export default function AdminEval({ API, onBack }: AdminEvalProps) {
   const [criteria, setCriteria] = useState<any[]>([]);
   const [newCrit, setNewCrit] = useState({ nom: '', cat: 'Technique' });
 
-  // Chargement initial des formulaires
   useEffect(() => {
     fetch(`${API}?action=get_all_forms&t=${Date.now()}`)
-      .then((r) => r.json())
+      .then(r => r.json())
       .then(setForms);
   }, [API]);
 
-  // Chargement des critères au changement de formulaire
   useEffect(() => {
     if (selectedForm) loadCriteria();
   }, [selectedForm, API]);
 
   const loadCriteria = () => {
-    fetch(
-      `${API}?action=get_form_criteria&form_id=${selectedForm}&t=${Date.now()}`
-    )
-      .then((r) => r.json())
+    fetch(`${API}?action=get_form_criteria&form_id=${selectedForm}&t=${Date.now()}`)
+      .then(r => r.json())
       .then(setCriteria);
   };
 
   const handleAdd = async () => {
-    if (!newCrit.nom) return;
+    if (!newCrit.nom.trim()) return;
     const res = await fetch(API, {
       method: 'POST',
       body: JSON.stringify({
@@ -61,104 +57,49 @@ export default function AdminEval({ API, onBack }: AdminEvalProps) {
   };
 
   return (
-    <div className="container view-fade">
+    <div className="view-fade">
       <div className="card">
-        <button
-          className="btn-back"
-          onClick={onBack}
-          style={{
-            marginBottom: '15px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}
-        >
-          <ArrowLeft size={16} /> RETOUR
+        <button className="btn-back" onClick={onBack}>
+          <ArrowLeft size={15} /> Retour
         </button>
 
-        <h2 style={{ color: 'var(--jsa-yellow)', marginBottom: '20px' }}>
-          ⚙️ CONFIGURATION DES FORMULAIRES
-        </h2>
+        <h2 className="admin-eval-title">⚙️ Configuration des formulaires</h2>
 
-        <label style={{ fontSize: '0.8rem', color: '#888' }}>
-          CHOISIR LE DOMAINE :
+        <label className="admin-form-label" style={{ marginTop: '16px' }}>
+          Choisir le domaine :
         </label>
         <select
           className="input-select"
           value={selectedForm}
-          onChange={(e) => setSelectedForm(Number(e.target.value))}
+          onChange={e => setSelectedForm(Number(e.target.value))}
         >
-          {forms.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.nom_formulaire}
-            </option>
+          {forms.map(f => (
+            <option key={f.id} value={f.id}>{f.nom_formulaire}</option>
           ))}
         </select>
 
-        <div
-          className="admin-add-box"
-          style={{
-            marginTop: '20px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '10px',
-          }}
-        >
-          <div style={{ display: 'flex', gap: '10px' }}>
-            <input
-              className="input-field"
-              placeholder="Nom du nouveau critère..."
-              value={newCrit.nom}
-              onChange={(e) => setNewCrit({ ...newCrit, nom: e.target.value })}
-              style={{ flex: 1 }}
-            />
-            <button
-              className="btn-submit"
-              onClick={handleAdd}
-              style={{ padding: '0 20px' }}
-            >
-              <Plus size={18} />
-            </button>
-          </div>
+        <div className="admin-add-box">
+          <input
+            className="input-field"
+            placeholder="Nom du nouveau critère…"
+            value={newCrit.nom}
+            onChange={e => setNewCrit({ ...newCrit, nom: e.target.value })}
+            onKeyDown={e => e.key === 'Enter' && handleAdd()}
+          />
+          <button className="btn-submit" onClick={handleAdd}>
+            <Plus size={17} />
+          </button>
         </div>
 
-        <div className="criteria-list" style={{ marginTop: '25px' }}>
-          {criteria.map((c) => (
-            <div
-              key={c.id}
-              className="critere-card-unit"
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '12px',
-                marginBottom: '8px',
-              }}
-            >
+        <div className="criteria-list">
+          {criteria.map(c => (
+            <div key={c.id} className="critere-row">
               <div>
-                <span style={{ fontWeight: 'bold', color: '#eee' }}>
-                  {c.nom_critere}
-                </span>
-                <div
-                  style={{
-                    fontSize: '0.7rem',
-                    color: 'var(--jsa-yellow)',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  {c.categorie}
-                </div>
+                <div className="critere-row-name">{c.nom_critere}</div>
+                <div className="critere-row-cat">{c.categorie}</div>
               </div>
-              <button
-                onClick={() => handleDelete(c.id)}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: '#ff4444',
-                  cursor: 'pointer',
-                }}
-              >
-                <Trash2 size={18} />
+              <button className="btn-del-crit" onClick={() => handleDelete(c.id)}>
+                <Trash2 size={16} />
               </button>
             </div>
           ))}

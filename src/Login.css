@@ -1,0 +1,172 @@
+/* =============================================
+   WRAPPER CENTRÉ
+   ============================================= */
+.login-wrapper {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: var(--jsa-black);
+}
+
+/* =============================================
+   CARTE
+   ============================================= */
+.login-card {
+  background: var(--card-bg);
+  border: 1px solid #222;
+  border-radius: 24px;
+  padding: 32px 24px 28px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* ── Logo ── */
+.login-logo-wrap {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.login-logo {
+  height: 70px;
+  width: auto;
+}
+
+/* ── Titre ── */
+.login-title {
+  color: var(--jsa-yellow);
+  font-size: 1.1rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 20px;
+  text-align: center;
+}
+
+/* ── Champs ── */
+.input-field {
+  width: 100%;
+  padding: 11px 14px;
+  margin-bottom: 12px;
+  background: #111;
+  border: 1px solid #2a2a2a;
+  color: white;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.input-field:focus {
+  border-color: var(--jsa-yellow);
+}
+
+.input-field::placeholder {
+  color: #444;
+}
+
+.input-row-2 {
+  display: flex;
+  gap: 10px;
+}
+
+/* ── Hint inscription ── */
+.register-hint {
+  font-size: 0.72rem;
+  color: #555;
+  font-style: italic;
+  text-align: center;
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+
+/* ── Lien switch connexion/inscription ── */
+.switch-auth {
+  margin-top: 16px;
+  font-size: 0.78rem;
+  color: #555;
+  text-align: center;
+}
+
+.switch-link {
+  background: none;
+  border: none;
+  color: var(--jsa-yellow);
+  font-size: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* =============================================
+   ÉCRAN DE BIENVENUE
+   ============================================= */
+.welcome-card {
+  text-align: center;
+}
+
+.welcome-logo-wrap {
+  margin-bottom: 20px;
+}
+
+.welcome-logo {
+  height: 60px;
+  width: auto;
+}
+
+.welcome-emoji {
+  font-size: 3rem;
+  margin-bottom: 12px;
+  animation: welcome-bounce 0.6s ease-out;
+}
+
+@keyframes welcome-bounce {
+  0%   { transform: scale(0.5); opacity: 0; }
+  70%  { transform: scale(1.15); }
+  100% { transform: scale(1);   opacity: 1; }
+}
+
+.welcome-title {
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 16px;
+  line-height: 1.3;
+}
+
+.welcome-name {
+  color: var(--jsa-yellow);
+  display: block;
+  font-size: 1.6rem;
+}
+
+.welcome-msg {
+  font-size: 0.82rem;
+  color: #888;
+  line-height: 1.7;
+  margin: 0 0 20px;
+}
+
+.welcome-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #22c55e;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 24px;
+}

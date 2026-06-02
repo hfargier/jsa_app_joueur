@@ -1,0 +1,279 @@
+/* =============================================
+   ADMIN PERF — BOUTON AJOUTER
+   ============================================= */
+.perf-admin-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  background: #1a1a1a;
+  border: 1.5px dashed #333;
+  border-radius: 12px;
+  color: #888;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+  margin-bottom: 8px;
+}
+
+.perf-admin-add-btn:hover {
+  border-color: var(--jsa-yellow);
+  color: var(--jsa-yellow);
+}
+
+/* =============================================
+   FORMULAIRE ADD/EDIT
+   ============================================= */
+.perf-admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.perf-form-row-2 {
+  display: flex;
+  gap: 10px;
+}
+
+.perf-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  position: relative;
+}
+
+/* =============================================
+   ICON PICKER
+   ============================================= */
+.icon-picker-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 10px;
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.icon-picker-trigger:hover {
+  border-color: var(--jsa-yellow);
+}
+
+.icon-picker-current {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.icon-picker-arrow {
+  font-size: 0.55rem;
+  color: #555;
+}
+
+.icon-picker-grid {
+  position: absolute;
+  z-index: 50;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 12px;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+  margin-top: 4px;
+  width: calc(100vw - 80px);
+  max-width: 400px;
+}
+
+.icon-picker-item {
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+  font-size: 1.2rem;
+  padding: 5px 3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s, border-color 0.12s;
+  line-height: 1;
+}
+
+.icon-picker-item:hover {
+  background: rgba(255, 204, 0, 0.1);
+  border-color: rgba(255, 204, 0, 0.3);
+}
+
+.icon-picker-item.selected {
+  background: rgba(255, 204, 0, 0.15);
+  border-color: var(--jsa-yellow);
+}
+
+/* =============================================
+   LISTE DES MÉTRIQUES
+   ============================================= */
+.perf-admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.perf-admin-row {
+  background: #1a1a1a;
+  border: 1px solid #222;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: opacity 0.2s;
+}
+
+.perf-admin-row.perf-row--inactive {
+  opacity: 0.45;
+}
+
+/* Boutons ordre (haut/bas) */
+.perf-ordre-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex-shrink: 0;
+}
+
+.perf-ordre-btn {
+  background: transparent;
+  border: none;
+  color: #444;
+  cursor: pointer;
+  padding: 2px;
+  line-height: 1;
+  border-radius: 4px;
+  transition: color 0.15s;
+}
+
+.perf-ordre-btn:hover:not(:disabled) {
+  color: #aaa;
+}
+
+.perf-ordre-btn:disabled {
+  opacity: 0.15;
+  cursor: not-allowed;
+}
+
+/* Icône */
+.perf-row-icon {
+  font-size: 1.2rem;
+  flex-shrink: 0;
+  width: 24px;
+  text-align: center;
+}
+
+/* Infos label + meta */
+.perf-row-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.perf-row-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ddd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.perf-row-meta {
+  font-size: 0.62rem;
+  color: #444;
+  font-weight: 600;
+}
+
+.perf-row-meta code {
+  background: #111;
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-size: 0.6rem;
+  color: #666;
+  font-family: monospace;
+}
+
+/* Boutons actions */
+.perf-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.perf-action-btn {
+  width: 30px;
+  height: 30px;
+  background: #111;
+  border: 1px solid #222;
+  border-radius: 8px;
+  color: #555;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.perf-action-btn:hover {
+  color: #ccc;
+  border-color: #444;
+}
+
+.perf-action-btn--del:hover {
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+/* =============================================
+   BLOC ÉDITION INLINE
+   ============================================= */
+.perf-edit-block {
+  width: 100%;
+}
+
+.perf-edit-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.perf-btn-cancel {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 16px;
+  background: transparent;
+  border: 1px solid #333;
+  border-radius: 10px;
+  color: #666;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.perf-btn-cancel:hover {
+  color: #aaa;
+  border-color: #555;
+}

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
+import './BilanSaisie.css';
 
 interface BilanSaisieProps {
   API: string;
@@ -126,29 +127,27 @@ const getSliderColor = (val: number) => {
 
       {/* CURSEURS COLORÉS */}
       {[
-  { id: 'satisfaction', label: 'SATISFACTION GLOBALE', val: form.satisfaction },
-  { id: 'rpe', label: 'NIVEAU DE FATIGUE (RPE)', val: form.rpe },
-  { id: 'auto_technique', label: 'APPLICATION TECHNIQUE', val: form.auto_technique },
-  { id: 'auto_physique', label: 'ENGAGEMENT PHYSIQUE', val: form.auto_physique },
-  { id: 'auto_mental', label: 'CONCENTRATION / DÉTERMINATION', val: form.auto_mental },
+  { id: 'satisfaction', label: 'Satisfaction globale', icon: '❤️', val: form.satisfaction },
+  { id: 'rpe', label: 'Niveau de fatigue (RPE)', icon: '🤪', val: form.rpe },
+  { id: 'auto_technique', label: 'Application technique', icon: '🏐', val: form.auto_technique },
+  { id: 'auto_physique', label: 'Engagement physique', icon: '⚡', val: form.auto_physique },
+  { id: 'auto_mental', label: 'Concentration / Détermination', icon: '🧠', val: form.auto_mental },
 ].map((field) => (
-  <div key={field.id} style={{ marginBottom: '20px' }}>
-    <label className="form-title-light" style={{ display: 'flex', justifyContent: 'space-between' }}>
-      {field.label} : 
-      <b style={{ 
-          color: getSliderColor(field.val), 
-          fontSize: '1.2rem', 
-          transition: 'color 0.3s ease'
-      }}>
-          {field.val}/10
-      </b>
-    </label>
-    <input 
-      type="range" 
-      min="1" max="10" 
-      value={field.val} 
-      style={{ accentColor: getSliderColor(field.val), cursor: 'pointer' }}
-      onChange={e => setForm({ ...form, [field.id]: parseInt(e.target.value) })} 
+  <div key={field.id} className="slider-row">
+    <div className="slider-header">
+      <label className="form-title-light" style={{ margin: 0 }}>
+        {field.icon} {field.label}
+      </label>
+      <span className="slider-score" style={{ color: getSliderColor(field.val) }}>
+        {field.val}<span style={{ fontSize: '0.65rem', color: '#666', fontWeight: 600 }}>/10</span>
+      </span>
+    </div>
+    <input
+      type="range"
+      min="1" max="10"
+      value={field.val}
+      style={{ '--thumb-color': getSliderColor(field.val) } as React.CSSProperties}
+      onChange={e => setForm({ ...form, [field.id]: parseInt(e.target.value) })}
     />
   </div>
 ))}
@@ -157,11 +156,12 @@ const getSliderColor = (val: number) => {
       <div className="checkbox-grid">
         {domaines.map((d, i) => (
           <label key={i} className="checkbox-item">
-            <input 
-              type="checkbox" 
-              checked={selectedDomaines.includes(d)} 
-              onChange={() => setSelectedDomaines(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d])} 
-            /> {d}
+            <input
+              type="checkbox"
+              checked={selectedDomaines.includes(d)}
+              onChange={() => setSelectedDomaines(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d])}
+            />
+            <span>{d}</span>
           </label>
         ))}
       </div>

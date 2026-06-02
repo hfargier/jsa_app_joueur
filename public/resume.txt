@@ -1,0 +1,69 @@
+🏗️ Architecture Globale de l'Application
+L'application est découpée de manière modulaire en Composants (TSX) et en Fichiers de Style (CSS) dédiés pour garantir une maintenance rapide et éviter les conflits de code :
+
+App.tsx (Le Cerveau) : Gère l'état global (utilisateur connecté, équipe active), l'historique global, les Toasts de notification et le routage principal via un rendu conditionnel fluide.
+
+Navigation.tsx : Prend en charge le Header persistant, le sélecteur d'équipe dynamique (Team Switcher), l'installation PWA et les onglets de navigation.
+
+HomeView.tsx : Centralise la gestion des bilans de séance quotidiens et l'historique sur calendrier.
+
+Modules Métiers : BilanSaisie (bilan journalier), EvalSelector (choix des formulaires), EvalSaisie (curseurs de notation), EvalStats (graphique Recharts), MesEvenements (calendrier et gestion des présences), et la suite Admin (AdminPlayers, AdminLogs).
+
+🏐 Fonctionnalités Clés par Module
+1. Authentification & Profils (Login)
+Connexion sécurisée en direct avec l'API (api_volley.php).
+
+Gestion multi-profils (Joueur, Coach, Admin).
+
+Persistance de session : Sauvegarde locale (localStorage) des données de l'utilisateur pour éviter les reconnexions intempestives.
+
+Multi-Équipes (Team Switcher) : Si un utilisateur appartient à plusieurs collectifs, il bascule instantanément de l'un à l'autre depuis le Header.
+
+2. Module "Ma Séance" (HomeView & BilanSaisie)
+Formulaire Quotidien : Saisie des indicateurs de forme et de performance après l'entraînement ou le match :
+
+Satisfaction générale (❤️ /10)
+
+Niveau de Fatigue / RPE (🤪 /10)
+
+Application Technique (🏐 /10)
+
+Engagement Physique (⚡ /10)
+
+Concentration & Mental (🧠 /10)
+
+Domaines de progrès ressentis (via les options de l'API) et Commentaires libres.
+
+Calendrier Historique : Un calendrier (react-calendar) interactif affiche des points jaunes JSA sur les jours où des bilans ont été enregistrés. Cliquer sur un jour affiche instantanément le récapitulatif complet de la séance choisie.
+
+3. Module "Auto-Éval" (EvalSelector, EvalSaisie, EvalStats)
+Le Hub (EvalSelector) : Présente les différents formulaires d'évaluation créés en base de données (ex: Bilan Général, Service, etc.) sous forme de cartes d'action modernes.
+
+La Saisie (EvalSaisie) : Permet au joueur de s'auto-évaluer sur des critères techniques spécifiques à l'aide de curseurs (input[type="range"]) ergonomiques, puis envoie les données à la table JSA_JOUEUR_EVAL_NOTE.
+
+Le Suivi des Progrès (EvalStats) : Un tableau de bord analytique équipé de la librairie Recharts :
+
+Double filtrage croisé : Tri par Catégorie (Physique, Technique, Mental, etc.) puis par Nom de critère pour isoler une compétence.
+
+Graphique Linéaire : Affiche la courbe d'évolution des notes au fil du temps (dates SQL reformatées dynamiquement en JJ/MM) avec un design sombre et une ligne jaune JSA rétroéclairée.
+
+4. Module "Mes Événements" (MesEvenements)
+Planification : Affichage des entraînements et des matchs à venir.
+
+Gestion des Présences : Les joueurs peuvent valider leur présence ou signaler leur absence d'un clic (Boutons interactifs Vert / Rouge). Un système de pastilles (up-status-dot) et de badges de notification animés (pulse-notify) indique les événements en attente de réponse.
+
+5. Module "Administration" (AdminPlayers & AdminLogs)
+Réservé aux profils admin ou coach.
+
+Gestion de l'effectif : Visualisation, création ou modification des fiches joueurs et de leurs affectations d'équipes.
+
+Traçabilité (AdminLogs) : Journal de bord technique pour suivre les actions effectuées sur l'API et la base de données.
+
+🎨 Identité Visuelle (Design JSA Elite)
+L'application arbore une charte graphique typée "Club Pro" :
+
+Palette de couleurs : Dominante Noir (#0A0A0A / #121212), Gris Sombre (#1E1E1E) et des accents Jaune Pétant JSA (#FFCC00) pour les éléments actifs, boutons majeurs et courbes.
+
+Responsive & Mobile-First : Interface encapsulée dans un conteneur d'une largeur maximale de 480px avec des cartes aux angles très arrondis (25px), idéal pour une utilisation sur smartphone directement au gymnase.
+
+Technologie PWA : Intégration d'un bouton d'installation directe pour utiliser l'application comme une app native.

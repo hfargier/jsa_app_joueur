@@ -1,0 +1,15 @@
+CREATE TABLE JSA_JOUEUR_PERF (
+  id              INT AUTO_INCREMENT PRIMARY KEY,
+  player_id       INT NOT NULL,
+  date_mesure     DATE NOT NULL,
+  reach           INT NULL,           -- cm
+  hauteur_attaque INT NULL,           -- cm
+  hauteur_bloc    INT NULL,           -- cm
+  envergure       INT NULL,           -- cm
+  vitesse_deplacement FLOAT NULL,     -- secondes (test 5-10-5)
+  vitesse_service FLOAT NULL,         -- km/h
+  vitesse_attaque FLOAT NULL,         -- km/h
+  created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (player_id) REFERENCES JSA_JOUEURS(id)
+);
+
