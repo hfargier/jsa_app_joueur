@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   LineChart, Line, XAxis, YAxis, CartesianGrid, 
   Tooltip, ResponsiveContainer, Legend 
@@ -18,11 +18,6 @@ export default function EvalStats({ user, formId, formName, API, onBack }: EvalS
   const [stats, setStats] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Fonction de couleur dynamique JSA pour les points du graphique
-  const getValColor = (val: number) => {
-    const hue = val * 12;
-    return `hsl(${hue}, 100%, 50%)`;
-  };
 
   useEffect(() => {
     // Utilisation du Cache Buster pour éviter les données fantômes

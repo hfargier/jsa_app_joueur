@@ -154,7 +154,7 @@ async function apiPost(url: string, payload: object): Promise<{ status: string; 
 // ─── COMPOSANT PRINCIPAL ──────────────────────────────────
 interface AdminPerfProps {
   API: string;
-  showNotification: (msg: string, type: 'success' | 'error') => void;
+  showNotification: (msg: string, type?: 'success' | 'error') => void;
 }
 
 export default function AdminPerf({ API, showNotification }: AdminPerfProps) {

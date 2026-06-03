@@ -1,5 +1,9 @@
-import { Home, BarChart2, CalendarDays, Settings } from 'lucide-react';
+import { useState } from 'react';
+import { Home, BarChart2, CalendarDays, Settings, X } from 'lucide-react';
+import logoUrl from './assets/logo_jsa_tigre.png';
 import './Navigation.css';
+
+declare const __APP_VERSION__: string;
 
 interface NavigationProps {
   user: any;
@@ -22,6 +26,80 @@ const NAV_TABS = [
   { id: 'events',     label: 'Planning',  Icon: CalendarDays },
 ] as const;
 
+// ── Détection plateforme ──────────────────────────────────
+const isIos = () =>
+  /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+const isAndroidChrome = () =>
+  /android/i.test(navigator.userAgent) && /chrome/i.test(navigator.userAgent);
+
+const isStandalone = () =>
+  ('standalone' in navigator && (navigator as any).standalone === true) ||
+  window.matchMedia('(display-mode: standalone)').matches;
+
+// ── Sheet instructions Android ────────────────────────────
+function AndroidInstallSheet({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="ios-overlay" onClick={onClose}>
+      <div className="ios-sheet" onClick={e => e.stopPropagation()}>
+        <div className="ios-sheet-handle" />
+        <button className="ios-close" onClick={onClose}><X size={16} /></button>
+        <p className="ios-title">Installer l'app JSA</p>
+        <p className="ios-subtitle">La fenêtre d'installation automatique n'est plus disponible. Installe l'app manuellement en 2 secondes :</p>
+        <ol className="ios-steps">
+          <li>
+            <span className="ios-step-icon">1</span>
+            <span>Appuie sur le menu <strong>⋮</strong> en haut à droite de Chrome</span>
+          </li>
+          <li>
+            <span className="ios-step-icon">2</span>
+            <span>Appuie sur <strong>"Ajouter à l'écran d'accueil"</strong> ou <strong>"Installer l'application"</strong></span>
+          </li>
+          <li>
+            <span className="ios-step-icon">3</span>
+            <span>Appuie sur <strong>"Installer"</strong> pour confirmer</span>
+          </li>
+        </ol>
+        <div className="ios-arrow-hint">↑ Regarde le menu en haut à droite</div>
+      </div>
+    </div>
+  );
+}
+
+// ── Composant instructions iOS ────────────────────────────
+function IosInstallSheet({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="ios-overlay" onClick={onClose}>
+      <div className="ios-sheet" onClick={e => e.stopPropagation()}>
+        <div className="ios-sheet-handle" />
+        <button className="ios-close" onClick={onClose}><X size={16} /></button>
+
+        <p className="ios-title">Installer l'app JSA</p>
+        <p className="ios-subtitle">Ajoute l'application sur ton écran d'accueil pour un accès rapide, même sans connexion.</p>
+
+        <ol className="ios-steps">
+          <li>
+            <span className="ios-step-icon">1</span>
+            <span>Appuie sur <strong>Partager</strong> <span className="ios-share-icon">⎋</span> en bas de Safari</span>
+          </li>
+          <li>
+            <span className="ios-step-icon">2</span>
+            <span>Fais défiler et appuie sur <strong>"Sur l'écran d'accueil"</strong></span>
+          </li>
+          <li>
+            <span className="ios-step-icon">3</span>
+            <span>Appuie sur <strong>"Ajouter"</strong> en haut à droite</span>
+          </li>
+        </ol>
+
+        <div className="ios-arrow-hint">↓ Regarde en bas de ton écran</div>
+      </div>
+    </div>
+  );
+}
+
+// ─── COMPOSANT PRINCIPAL ──────────────────────────────────
 export default function Navigation({
   user, activeTeam, setActiveTeam, mainView, setMainView, setEvalStep,
   deferredPrompt, handleInstallClick, handleLogout, hasNotification, showToast,
@@ -29,6 +107,12 @@ export default function Navigation({
 }: NavigationProps) {
 
   const isAdmin = user.role === 'admin' || user.pseudo === 'coach';
+  const [iosSheetOpen, setIosSheetOpen]         = useState(false);
+  const [androidSheetOpen, setAndroidSheetOpen] = useState(false);
+
+  const standalone         = isStandalone();
+  const showIosInstall     = isIos() && !standalone;
+  const showAndroidInstall = isAndroidChrome() && !standalone; // toujours visible sur Android
 
   const handleTab = (id: string) => {
     setMainView(id);
@@ -37,11 +121,15 @@ export default function Navigation({
 
   return (
     <>
-      {/* ─── HEADER MINIMALISTE ─── */}
+      {/* ─── HEADER ─── */}
       <header className="main-header">
         <div className="nav-brand">
-          <img src="./logo_jsa_tigre.png" alt="JSA" className="nav-logo" />
+          <div className="nav-logo-wrap">
+            <img src={logoUrl} alt="JSA" className="nav-logo" />
+            <span className="nav-version">v{__APP_VERSION__}</span>
+          </div>
           <div className="nav-user-meta">
+
             <button className="nav-user-name nav-user-btn" onClick={onOpenProfil}>
               {user.prenom} {user.nom.toUpperCase()}
             </button>
@@ -66,10 +154,17 @@ export default function Navigation({
         </div>
 
         <div className="nav-header-actions">
-          {deferredPrompt && (
-            <button className="btn-install-pwa" onClick={handleInstallClick}>
-              ⬇ App
-            </button>
+          {/* Android Chrome */}
+          {showAndroidInstall && (
+            deferredPrompt ? (
+              <button className="btn-install-pwa" onClick={handleInstallClick}>⬇ App</button>
+            ) : (
+              <button className="btn-install-pwa" onClick={() => setAndroidSheetOpen(true)}>⬇ App</button>
+            )
+          )}
+          {/* iOS Safari */}
+          {showIosInstall && (
+            <button className="btn-install-pwa" onClick={() => setIosSheetOpen(true)}>⬇ App</button>
           )}
           <button className="btn-deconnexion" onClick={handleLogout}>
             Quitter
@@ -105,6 +200,10 @@ export default function Navigation({
           </button>
         )}
       </nav>
+
+      {/* ─── SHEETS INSTALL ─── */}
+      {iosSheetOpen     && <IosInstallSheet     onClose={() => setIosSheetOpen(false)} />}
+      {androidSheetOpen && <AndroidInstallSheet onClose={() => setAndroidSheetOpen(false)} />}
     </>
   );
 }

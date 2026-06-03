@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
+import logoUrl from './assets/logo_jsa_tigre.png';
 import './Login.css';
+
+declare const __APP_VERSION__: string;
 
 interface LoginProps {
   API: string;
@@ -15,7 +18,7 @@ export default function Login({ API, onLogin, showNotification }: LoginProps) {
   const [loading, setLoading]             = useState(false);
 
   const [loginData, setLoginData] = useState({ pseudo: '', password: '' });
-  const [regData, setRegData]     = useState({ prenom: '', nom: '', pseudo: '', password: '' });
+  const [regData, setRegData]     = useState({ prenom: '', nom: '', pseudo: '', password: '', telephone: '' });
 
   // Confetti au montage de l'écran de bienvenue
   useEffect(() => {
@@ -68,7 +71,7 @@ export default function Login({ API, onLogin, showNotification }: LoginProps) {
       <div className="login-wrapper view-fade">
         <div className="login-card welcome-card">
           <div className="welcome-logo-wrap">
-            <img src="./logo_jsa_tigre.png" alt="JSA" className="welcome-logo" />
+            <img src={logoUrl} alt="JSA" className="welcome-logo" />
           </div>
 
           <div className="welcome-emoji">🏐</div>
@@ -90,7 +93,7 @@ export default function Login({ API, onLogin, showNotification }: LoginProps) {
 
           <button
             className="btn-submit"
-            onClick={() => { setRegistered(null); setIsRegistering(false); setRegData({ prenom: '', nom: '', pseudo: '', password: '' }); }}
+            onClick={() => { setRegistered(null); setIsRegistering(false); setRegData({ prenom: '', nom: '', pseudo: '', password: '', telephone: '' }); }}
           >
             SE CONNECTER
           </button>
@@ -104,7 +107,8 @@ export default function Login({ API, onLogin, showNotification }: LoginProps) {
     <div className="login-wrapper view-fade">
       <div className="login-card">
         <div className="login-logo-wrap">
-          <img src="./logo_jsa_tigre.png" alt="Logo JSA" className="login-logo" />
+          <img src={logoUrl} alt="Logo JSA" className="login-logo" />
+          <span className="login-version">{__APP_VERSION__}</span>
         </div>
 
         {!isRegistering ? (
@@ -114,6 +118,7 @@ export default function Login({ API, onLogin, showNotification }: LoginProps) {
 
             <input
               className="input-field"
+              name="username"
               placeholder="Pseudo"
               autoComplete="username"
               value={loginData.pseudo}
@@ -123,6 +128,7 @@ export default function Login({ API, onLogin, showNotification }: LoginProps) {
             <input
               className="input-field"
               type="password"
+              name="password"
               placeholder="Mot de passe"
               autoComplete="current-password"
               value={loginData.password}
@@ -178,6 +184,13 @@ export default function Login({ API, onLogin, showNotification }: LoginProps) {
               value={regData.password}
               onChange={e => setRegData({ ...regData, password: e.target.value })}
               required
+            />
+            <input
+              className="input-field"
+              type="tel"
+              placeholder="Téléphone"
+              value={regData.telephone}
+              onChange={e => setRegData({ ...regData, telephone: e.target.value })}
             />
 
             <p className="register-hint">

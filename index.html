@@ -18,15 +18,27 @@
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-<script
-  src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"
-  defer
-></script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async function (OneSignal) {
     await OneSignal.init({
       appId: '9dfaa6be-7e40-4370-8eaa-5b1642f60b6b',
+      serviceWorkerPath: '/OneSignalSDKWorker.js',
+      serviceWorkerParam: { scope: '/' },
+      promptOptions: {
+        slidedown: {
+          prompts: [{
+            type: 'push',
+            autoPrompt: false,   // on déclenche manuellement après login
+            text: {
+              actionMessage: '🏐 Reçois les alertes JSA (nouveaux événements, rappels de présence)',
+              acceptButton: 'Activer',
+              cancelButton: 'Plus tard',
+            },
+          }],
+        },
+      },
     });
   });
 </script>

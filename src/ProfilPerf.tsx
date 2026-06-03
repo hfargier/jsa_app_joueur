@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts';
-import { ArrowLeft, Plus, TrendingUp, X } from 'lucide-react';
+import { ArrowLeft, Plus, TrendingUp, X, Phone, Pencil, Check, Bell, BellOff, BellRing } from 'lucide-react';
 import './ProfilPerf.css';
 
 // ─── TYPES ────────────────────────────────────────────────
@@ -28,6 +28,7 @@ interface ProfilPerfProps {
   API: string;
   onBack: () => void;
   showToast: (m: string, t?: 'success' | 'error') => void;
+  onUserUpdate: (updatedUser: any) => void;
 }
 
 // Clés fixes pour le calcul des détentes
@@ -36,14 +37,24 @@ const KEY_ATT     = 'hauteur_attaque';
 const KEY_BLOC    = 'hauteur_bloc';
 
 // ─── COMPOSANT ────────────────────────────────────────────
-export default function ProfilPerf({ user, API, onBack, showToast }: ProfilPerfProps) {
+export default function ProfilPerf({ user, API, onBack, showToast, onUserUpdate }: ProfilPerfProps) {
   const [metriques, setMetriques]   = useState<Metrique[]>([]);
   const [values, setValues]         = useState<PerfValue[]>([]);
   const [loading, setLoading]       = useState(false);
-  const [editingId, setEditingId]   = useState<number | null>(null);  // metrique.id en cours d'édition
-  const [chartId, setChartId]       = useState<number | null>(null);  // metrique.id dont on affiche le graph
+  const [editingId, setEditingId]   = useState<number | null>(null);
+  const [chartId, setChartId]       = useState<number | null>(null);
   const [editValue, setEditValue]   = useState('');
   const [editDate, setEditDate]     = useState(new Date().toISOString().split('T')[0]);
+
+  // Téléphone
+  const [phoneEditing, setPhoneEditing] = useState(false);
+  const [phoneValue, setPhoneValue]     = useState<string>(user.telephone ?? '');
+
+  // OneSignal
+  type NotifStatus = 'loading' | 'unavailable' | 'blocked' | 'inactive' | 'active';
+  const [notifStatus, setNotifStatus]   = useState<NotifStatus>('loading');
+  const [notifLoading, setNotifLoading] = useState(false);
+  const [syncLog, setSyncLog]           = useState<string | null>(null);
 
   // ── Chargement ───────────────────────────────────────────
   const loadAll = async () => {
@@ -65,7 +76,121 @@ export default function ProfilPerf({ user, API, onBack, showToast }: ProfilPerfP
     finally   { setLoading(false); }
   };
 
-  useEffect(() => { loadAll(); }, [user.id]);
+  useEffect(() => { loadAll(); checkNotifStatus(); }, [user.id]);
+
+  // ── OneSignal : re-sync manuel (debug) ───────────────────
+  const resyncOnesignal = () => {
+    setSyncLog('Recherche de l\'ID OneSignal…');
+    const win = window as any;
+    win.OneSignalDeferred = win.OneSignalDeferred || [];
+    win.OneSignalDeferred.push(async (OS: any) => {
+      const subId = OS.User?.PushSubscription?.id;
+      const optIn = OS.User?.PushSubscription?.optedIn;
+      const perm  = OS.Notifications?.permission;
+      if (!subId) {
+        setSyncLog(`❌ Aucun ID trouvé (permission=${perm}, optedIn=${optIn})`);
+        return;
+      }
+      setSyncLog(`ID trouvé : ${subId.substring(0, 16)}… — Envoi en cours…`);
+      try {
+        const res    = await fetch(API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'save_onesignal_id', player_id: user.id, onesignal_id: subId }),
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          setSyncLog(`✅ Sauvegardé ! (${subId.substring(0, 16)}…)`);
+          checkNotifStatus();
+        } else {
+          setSyncLog(`❌ Erreur API : ${result.message}`);
+        }
+      } catch (e: any) {
+        setSyncLog(`❌ Erreur réseau : ${e.message}`);
+      }
+    });
+    setTimeout(() => {
+      setSyncLog(prev => prev === 'Recherche de l\'ID OneSignal…' ? '❌ SDK non chargé' : prev);
+    }, 4000);
+  };
+
+  // ── OneSignal : lecture du statut (via queue) ────────────
+  const checkNotifStatus = () => {
+    const win = window as any;
+    win.OneSignalDeferred = win.OneSignalDeferred || [];
+    win.OneSignalDeferred.push((OS: any) => {
+      try {
+        const permission = OS.Notifications?.permission;
+        const optedIn    = OS.User?.PushSubscription?.optedIn;
+        if (permission === 'denied')  setNotifStatus('blocked');
+        else if (optedIn === true)    setNotifStatus('active');
+        else                          setNotifStatus('inactive');
+      } catch { setNotifStatus('unavailable'); }
+    });
+    // Fallback si SDK non chargé après 3s
+    setTimeout(() => {
+      if (!(window as any).OneSignal) setNotifStatus('unavailable');
+    }, 3000);
+  };
+
+  // ── OneSignal : activer / désactiver ─────────────────────
+  const toggleNotif = () => {
+    if (notifStatus === 'unavailable' || notifStatus === 'blocked') return;
+    setNotifLoading(true);
+    const win = window as any;
+    win.OneSignalDeferred = win.OneSignalDeferred || [];
+    win.OneSignalDeferred.push(async (OS: any) => {
+      try {
+        if (notifStatus === 'active') {
+          await OS.User?.PushSubscription?.optOut();
+          setNotifStatus('inactive');
+          showToast('Notifications désactivées');
+        } else {
+          if (OS.Notifications?.permission !== 'granted') {
+            await OS.Slidedown?.promptPush();
+          }
+          await OS.User?.PushSubscription?.optIn();
+          const subId = OS.User?.PushSubscription?.id;
+          if (subId) {
+            await fetch(API, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'save_onesignal_id', player_id: user.id, onesignal_id: subId }),
+            });
+          }
+          setNotifStatus('active');
+          showToast('Notifications activées !');
+        }
+      } catch { showToast('Erreur notifications', 'error'); }
+      finally  { setNotifLoading(false); }
+    });
+  };
+
+  // ── Sauvegarde téléphone ──────────────────────────────────
+  const savePhone = async () => {
+    setLoading(true);
+    try {
+      const res    = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'update_player_phone', player_id: user.id, telephone: phoneValue }),
+      });
+      const result = await res.json();
+      if (result.status === 'success') {
+        showToast('Numéro mis à jour !');
+        setPhoneEditing(false);
+        const updated = { ...user, telephone: phoneValue };
+        localStorage.setItem('jsa_user', JSON.stringify(updated));
+        onUserUpdate(updated);
+      } else {
+        showToast('Erreur de mise à jour', 'error');
+      }
+    } catch {
+      showToast('Erreur de connexion', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // ── Dernière valeur par métrique ─────────────────────────
   const latestPer = useMemo(() => {
@@ -168,6 +293,80 @@ export default function ProfilPerf({ user, API, onBack, showToast }: ProfilPerfP
         </div>
       </div>
 
+      {/* TÉLÉPHONE */}
+      <div className="phone-row card">
+        <div className="phone-icon"><Phone size={16} /></div>
+        <div className="phone-content">
+          {phoneEditing ? (
+            <div className="phone-edit-wrap">
+              <input
+                type="tel"
+                className="phone-input"
+                value={phoneValue}
+                placeholder="06 XX XX XX XX"
+                onChange={e => setPhoneValue(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && savePhone()}
+                autoFocus
+              />
+              <button className="phone-btn phone-btn--save" onClick={savePhone} disabled={loading}>
+                <Check size={14} />
+              </button>
+              <button className="phone-btn phone-btn--cancel" onClick={() => { setPhoneEditing(false); setPhoneValue(user.telephone ?? ''); }}>
+                <X size={14} />
+              </button>
+            </div>
+          ) : (
+            <div className="phone-display-wrap">
+              <span className="phone-value">
+                {phoneValue || <span className="phone-empty">Non renseigné</span>}
+              </span>
+              <button className="phone-btn phone-btn--edit" onClick={() => setPhoneEditing(true)}>
+                <Pencil size={13} />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* NOTIFICATIONS */}
+      {notifStatus !== 'unavailable' && (
+        <><div className="notif-row card">
+          <div className={`notif-icon notif-icon--${notifStatus}`}>
+            {notifStatus === 'active'   && <BellRing size={16} />}
+            {notifStatus === 'inactive' && <Bell size={16} />}
+            {notifStatus === 'blocked'  && <BellOff size={16} />}
+            {notifStatus === 'loading'  && <Bell size={16} />}
+          </div>
+          <div className="notif-content">
+            <span className="notif-label">Notifications push</span>
+            <span className={`notif-status notif-status--${notifStatus}`}>
+              {notifStatus === 'active'   && 'Activées ✓'}
+              {notifStatus === 'inactive' && 'Non activées'}
+              {notifStatus === 'blocked'  && 'Bloquées par le navigateur'}
+              {notifStatus === 'loading'  && '…'}
+            </span>
+          </div>
+          {notifStatus === 'blocked' ? (
+            <span className="notif-hint">Autorise dans les réglages</span>
+          ) : (
+            <button
+              className={`notif-toggle ${notifStatus === 'active' ? 'notif-toggle--on' : 'notif-toggle--off'}`}
+              onClick={toggleNotif}
+              disabled={notifLoading || notifStatus === 'loading'}
+            >
+              {notifStatus === 'active' ? 'Désactiver' : 'Activer'}
+            </button>
+          )}
+        </div>
+
+        {/* BOUTON RE-SYNC + LOG */}
+        <button className="notif-resync-btn" onClick={resyncOnesignal}>
+          🔄 Re-synchroniser l'appareil
+        </button>
+        {syncLog && <p className="notif-sync-log">{syncLog}</p>}
+        </>
+      )}
+
       {/* DÉTENTES CALCULÉES */}
       {(detentes.attaque !== null || detentes.bloc !== null) && (
         <div className="detente-row">
@@ -223,8 +422,8 @@ export default function ProfilPerf({ user, API, onBack, showToast }: ProfilPerfP
                   <button
                     className={`metric-btn metric-btn--chart ${isChart ? 'active' : ''}`}
                     onClick={() => toggleChart(m)}
-                    title="Voir l'évolution"
-                    disabled={chartDataFor(m.id).length < 2}
+                    title="Voir l'historique"
+                    disabled={!latest}
                   >
                     <TrendingUp size={14} />
                   </button>
@@ -286,11 +485,21 @@ export default function ProfilPerf({ user, API, onBack, showToast }: ProfilPerfP
                 </div>
               )}
 
-              {/* MINI GRAPH */}
+              {/* HISTORIQUE / GRAPH */}
               {isChart && (
                 <div className="metric-chart-area">
-                  {chartData.length < 2 ? (
-                    <p className="metric-chart-empty">Pas encore assez de données.</p>
+                  {chartData.length === 1 ? (
+                    /* Une seule mesure — afficher le récap */
+                    <div className="metric-single-entry">
+                      <span className="metric-single-val">
+                        {chartData[0].val.toLocaleString('fr-FR')}
+                        <small> {m.unit}</small>
+                      </span>
+                      <span className="metric-single-date">Première mesure · {chartData[0].date}</span>
+                      <p className="metric-chart-empty" style={{ marginTop: 8 }}>
+                        Ajoute une deuxième mesure pour voir ta progression 📈
+                      </p>
+                    </div>
                   ) : (
                     <ResponsiveContainer width="100%" height={110}>
                       <LineChart data={chartData} margin={{ top: 8, right: 8, left: -28, bottom: 0 }}>
@@ -299,7 +508,7 @@ export default function ProfilPerf({ user, API, onBack, showToast }: ProfilPerfP
                         <YAxis tick={{ fill: '#555', fontSize: 9 }} domain={['auto', 'auto']} />
                         <Tooltip
                           contentStyle={{ background: '#1a1a1a', border: '1px solid #333', borderRadius: '8px', fontSize: '0.75rem', color: '#fff' }}
-                          formatter={(v: number) => [`${v} ${m.unit}`, m.label]}
+                          formatter={(v: number | string | undefined) => [`${v ?? ''} ${m.unit}`, m.label]}
                         />
                         <Line
                           type="monotone"
@@ -317,6 +526,11 @@ export default function ProfilPerf({ user, API, onBack, showToast }: ProfilPerfP
             </div>
           );
         })}
+      </div>
+
+      {/* VERSION */}
+      <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <p className="app-version-tag">🏐 JSA Tigres · v{__APP_VERSION__}</p>
       </div>
 
     </div>

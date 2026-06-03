@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useRegisterSW } from 'virtual:pwa-register/react';
 import './App.css';
 
 // Components
@@ -37,6 +38,19 @@ export default function PlayerApp() {
   const [hasNotification, setHasNotification] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
 
+  // ── Mise à jour automatique du service worker ──────────────
+  useRegisterSW({
+    onNeedRefresh() {
+      // Nouvelle version détectée → toast puis rechargement automatique
+      setToast({ message: '⬆️ Mise à jour en cours…', type: 'success' });
+      setTimeout(() => window.location.reload(), 2500);
+    },
+    onOfflineReady() {
+      setToast({ message: '✅ App disponible hors-ligne', type: 'success' });
+      setTimeout(() => setToast(null), 3000);
+    },
+  });
+
   // --- LOGIQUE GLOBALE ---
   const showToast = (message: string, type: 'success' | 'error' = 'success') => {
     setToast({ message, type });
@@ -57,6 +71,41 @@ export default function PlayerApp() {
     setMainView('home');
   };
 
+  // ── OneSignal : demande permission + sauvegarde Player ID ──
+  const saveOsId = async (userId: number, subId: string) => {
+    try {
+      await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'save_onesignal_id', player_id: userId, onesignal_id: subId }),
+      });
+    } catch { /* silencieux */ }
+  };
+
+  const initOneSignalForUser = (userId: number) => {
+    const win = window as any;
+    win.OneSignalDeferred = win.OneSignalDeferred || [];
+    win.OneSignalDeferred.push(async (OS: any) => {
+      try {
+        // Demande la permission si nécessaire
+        if (!OS.Notifications?.permission) {
+          await OS.Slidedown?.promptPush();
+        }
+        // Sauvegarder l'ID dès qu'il est disponible
+        const subId = OS.User?.PushSubscription?.id;
+        if (subId) await saveOsId(userId, subId);
+
+        // Écouter les changements (acceptation différée)
+        OS.User?.PushSubscription?.addEventListener('change', async () => {
+          const id = OS.User?.PushSubscription?.id;
+          if (id) await saveOsId(userId, id);
+        });
+      } catch (e) { console.warn('OneSignal:', e); }
+    });
+  };
+
+  const registerOneSignalId = (userId: number) => initOneSignalForUser(userId);
+
   useEffect(() => {
     // Initialisation
     fetch(`${API}?action=get_teams`).then(r => r.json()).then(setTeams);
@@ -68,6 +117,7 @@ export default function PlayerApp() {
       setUser(u);
       if (u.all_teams?.length > 0) setActiveTeam(u.all_teams[0]);
       loadHistory(u.id);
+      registerOneSignalId(u.id);
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -90,7 +140,7 @@ export default function PlayerApp() {
           />
         );
         if (evalStep === 'saisie' && selectedForm) return (
-          <EvalSaisie user={user} teamId={activeTeam?.id} formId={selectedForm.id} formName={selectedForm.name} API={API} onBack={() => setEvalStep('hub')} />
+          <EvalSaisie user={user} formId={selectedForm.id} formName={selectedForm.name} API={API} onBack={() => setEvalStep('hub')} />
         );
         if (evalStep === 'stats' && selectedForm) return (
           <EvalStats user={user} formId={selectedForm.id} formName={selectedForm.name} API={API} onBack={() => setEvalStep('hub')} />
@@ -101,7 +151,8 @@ export default function PlayerApp() {
         return <MesEvenements user={user} API={API} onNotificationChange={setHasNotification} />;
 
       case 'profil':
-        return <ProfilPerf user={user} API={API} onBack={() => setMainView(prevView)} showToast={showToast} />;
+        return <ProfilPerf user={user} API={API} onBack={() => setMainView(prevView)} showToast={showToast}
+          onUserUpdate={(u) => { setUser(u); localStorage.setItem('jsa_user', JSON.stringify(u)); }} />;
 
       case 'admin':
         return (
@@ -120,7 +171,13 @@ export default function PlayerApp() {
     }
   };
 
-  if (!user) return <Login API={API} onLogin={(u) => { setUser(u); if(u.all_teams?.length) setActiveTeam(u.all_teams[0]); loadHistory(u.id); }} teams={teams} showNotification={showToast} />;
+  if (!user) return <Login API={API} onLogin={(u) => {
+    localStorage.setItem('jsa_user', JSON.stringify(u)); // persister la session
+    setUser(u);
+    if (u.all_teams?.length) setActiveTeam(u.all_teams[0]);
+    loadHistory(u.id);
+    registerOneSignalId(u.id);
+  }} teams={teams} showNotification={showToast} />;
 
   return (
     <div className="app-main">

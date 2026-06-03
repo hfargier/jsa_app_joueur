@@ -6,7 +6,7 @@ import './Admin.css';
 interface AdminPlayersProps {
   API: string;
   teams: any[];
-  showNotification: (msg: string, type: 'success' | 'error') => void;
+  showNotification: (msg: string, type?: 'success' | 'error') => void;
 }
 
 async function apiPost(url: string, payload: object) {
