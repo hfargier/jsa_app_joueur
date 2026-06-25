@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Trash2, Plus, ArrowLeft } from 'lucide-react';
+import { Trash2, Plus, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import './Admin.css';
 
 interface AdminEvalProps {
@@ -13,11 +13,22 @@ export default function AdminEval({ API, onBack }: AdminEvalProps) {
   const [criteria, setCriteria] = useState<any[]>([]);
   const [newCrit, setNewCrit] = useState({ nom: '', cat: 'Technique' });
 
-  useEffect(() => {
+  const loadForms = () => {
     fetch(`${API}?action=get_all_forms&t=${Date.now()}`)
       .then(r => r.json())
       .then(setForms);
-  }, [API]);
+  };
+
+  useEffect(() => { loadForms(); }, [API]);
+
+  const toggleVisible = async (form: any) => {
+    await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'toggle_form_visible', id: form.id, visible: form.visible ? 0 : 1 }),
+    });
+    loadForms();
+  };
 
   useEffect(() => {
     if (selectedForm) loadCriteria();
@@ -66,17 +77,37 @@ export default function AdminEval({ API, onBack }: AdminEvalProps) {
         <h2 className="admin-eval-title">⚙️ Configuration des formulaires</h2>
 
         <label className="admin-form-label" style={{ marginTop: '16px' }}>
-          Choisir le domaine :
+          Choisir le formulaire :
         </label>
-        <select
-          className="input-select"
-          value={selectedForm}
-          onChange={e => setSelectedForm(Number(e.target.value))}
-        >
+
+        {/* Liste des formulaires avec toggle visibilité */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 16 }}>
           {forms.map(f => (
-            <option key={f.id} value={f.id}>{f.nom_formulaire}</option>
+            <div
+              key={f.id}
+              onClick={() => setSelectedForm(f.id)}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 10,
+                padding: '10px 14px',
+                borderRadius: 10,
+                border: `1.5px solid ${selectedForm === f.id ? 'var(--jsa-yellow)' : '#222'}`,
+                background: selectedForm === f.id ? 'rgba(255,204,0,0.06)' : '#111',
+                cursor: 'pointer', opacity: f.visible === 0 ? 0.45 : 1,
+              }}
+            >
+              <span style={{ flex: 1, fontSize: '0.85rem', fontWeight: 600, color: '#ddd' }}>
+                {f.nom_formulaire}
+              </span>
+              <button
+                onClick={e => { e.stopPropagation(); toggleVisible(f); }}
+                title={f.visible === 0 ? 'Rendre visible' : 'Masquer'}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: f.visible === 0 ? '#444' : '#22c55e', padding: 4 }}
+              >
+                {f.visible === 0 ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
           ))}
-        </select>
+        </div>
 
         <div className="admin-add-box">
           <input

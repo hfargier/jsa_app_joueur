@@ -100,6 +100,36 @@ export default function PlayerApp() {
           const id = OS.User?.PushSubscription?.id;
           if (id) await saveOsId(userId, id);
         });
+
+        // 🔥 ÉCOUTER LES CLICS SUR LES NOTIFICATIONS
+        if (OS.Notifications?.addEventListener) {
+          OS.Notifications.addEventListener('click', (event: any) => {
+            const notification = event.notification;
+            console.log('[OneSignal Notification Click]', notification);
+
+            // Les données sont dans notification.data (object)
+            const dataObj = notification?.data || {};
+            const type = dataObj.type || dataObj['type']; // essayer les deux formats
+
+            console.log('[OneSignal Data]', { type, dataObj });
+
+            // Rediriger selon le type de notification
+            if (type === 'event') {
+              setMainView('events');
+              showToast('Événement ouvert 📍', 'success');
+            } else if (type === 'evaluation') {
+              setMainView('evaluation');
+              setEvalStep('hub');
+              showToast('Évaluations ouvertes 📊', 'success');
+            } else if (type === 'bilan') {
+              setMainView('events');
+              showToast('Bilan de séance 📋', 'success');
+            } else {
+              // Par défaut, aller à l'accueil
+              setMainView('home');
+            }
+          });
+        }
       } catch (e) { console.warn('OneSignal:', e); }
     });
   };
@@ -134,9 +164,9 @@ export default function PlayerApp() {
       
       case 'evaluation':
         if (evalStep === 'hub') return (
-          <EvalSelector API={API} 
-            onSelect={(id, name) => { setSelectedForm({ id, name }); setEvalStep('saisie'); }} 
-            onViewStats={(id, name) => { setSelectedForm({ id, name }); setEvalStep('stats'); }} 
+          <EvalSelector API={API} user={user}
+            onSelect={(id, name) => { setSelectedForm({ id, name }); setEvalStep('saisie'); }}
+            onViewStats={(id, name) => { setSelectedForm({ id, name }); setEvalStep('stats'); }}
           />
         );
         if (evalStep === 'saisie' && selectedForm) return (

@@ -17,20 +17,26 @@ const FTP = {
   forcePasv: true,
 };
 
-const LOCAL_SRC    = './public/apivolley.php';
-const REMOTE_NAME  = 'api_volley.php';
+const FILES = [
+  { local: './public/apivolley.php', remote: 'api_volley.php' },
+  { local: './public/functions.php', remote: 'functions.php' },
+];
 const REMOTE_DIR   = '/API/';          // relatif à la racine FTP (/htdocs)
 const TMP_DIR      = './.tmp-api';
 
-// ── Vérification fichier source ────────────────────────────
-if (!existsSync(LOCAL_SRC)) {
-  console.error(`❌ Fichier source introuvable : ${LOCAL_SRC}`);
-  process.exit(1);
+// ── Vérification fichiers source ───────────────────────────
+for (const file of FILES) {
+  if (!existsSync(file.local)) {
+    console.error(`❌ Fichier source introuvable : ${file.local}`);
+    process.exit(1);
+  }
 }
 
 // ── Copie dans un dossier temporaire avec le bon nom ───────
 mkdirSync(TMP_DIR, { recursive: true });
-copyFileSync(LOCAL_SRC, join(TMP_DIR, REMOTE_NAME));
+for (const file of FILES) {
+  copyFileSync(file.local, join(TMP_DIR, file.remote));
+}
 
 // ── Déploiement FTP ────────────────────────────────────────
 const ftpDeploy = new FtpDeploy();
@@ -39,21 +45,23 @@ ftpDeploy.on('uploaded', info =>
   console.log(`  ↑ ${info.filename}`)
 );
 
+const fileList = FILES.map(f => f.remote).join(', ');
 const config = {
   ...FTP,
   localRoot:    TMP_DIR,
   remoteRoot:   REMOTE_DIR,
-  include:      [REMOTE_NAME],
+  include:      FILES.map(f => f.remote),
   deleteRemote: false,
 };
 
-console.log(`\n🚀 Déploiement API JSA → ${REMOTE_DIR}${REMOTE_NAME}`);
-console.log(`   Source : ${LOCAL_SRC}\n`);
+console.log(`\n🚀 Déploiement API JSA → ${REMOTE_DIR}`);
+console.log(`   Fichiers : ${fileList}\n`);
 
 try {
   await ftpDeploy.deploy(config);
   console.log('\n✅ API déployée avec succès !');
-  console.log(`   https://seme-et-tisse.fr/API/${REMOTE_NAME}\n`);
+  FILES.forEach(f => console.log(`   ✓ ${f.remote}`));
+  console.log('');
 } catch (err) {
   console.error('\n❌ Erreur FTP :', err.message ?? err);
   process.exit(1);

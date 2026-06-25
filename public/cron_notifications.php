@@ -11,9 +11,13 @@ $db_name  = "semee2289142_1wyhpp";
 $username = "semee2289142";
 $password = "MYSQLChoune@69";
 
+// ── Inclure les fonctions partagées ─────────────────────────
+require_once 'functions.php';
+
 // ── Config OneSignal ───────────────────────────────────────
-define('OS_APP_ID',  '9dfaa6be-7e40-4370-8eaa-5b1642f60b6b');
-define('OS_API_KEY', 'os_v2_app_tx5knpt6ibbxbdvklmlef5qlnmbflpogkpuununuqabu62v6a43q2wlx6lso2j7ke3ewz2ywn4s7mwuhtvsfxzpe7mwo7mniphfnfba');
+// (Ces constants sont déjà définies dans functions.php)
+// define('ONESIGNAL_APP_ID',  '9dfaa6be-7e40-4370-8eaa-5b1642f60b6b');
+// define('ONESIGNAL_API_KEY', 'os_v2_app_tx5knpt6ibbxbdvklmlef5qlnmbflpogkpuununuqabu62v6a43q2wlx6lso2j7ke3ewz2ywn4s7mwuhtvsfxzpe7mwo7mniphfnfba');
 
 // Durée supposée d'une séance en minutes (notif bilan = fin + 30min)
 define('SESSION_DURATION_MIN', 90);
@@ -77,7 +81,8 @@ try {
         sendPush(
             [$row['onesignal_id']],
             "⏰ {$type} demain à {$heure}",
-            "{$row['prenom']}, tu n'as pas encore répondu à l'événement du {$date}. Présent ou absent ?"
+            "{$row['prenom']}, tu n'as pas encore répondu à l'événement du {$date}. Présent ou absent ?",
+            ['type' => 'event', 'event_id' => $row['event_id']]
         );
         logNotif($pdo, $row['player_id'], $row['event_id'], 'reminder_24h');
         $sent++;
@@ -123,7 +128,8 @@ try {
         sendPush(
             [$row['onesignal_id']],
             '📋 Remplis ton bilan de séance !',
-            "{$row['prenom']}, ta séance est terminée. Prends 2 minutes pour noter tes ressentis dans l'app."
+            "{$row['prenom']}, ta séance est terminée. Prends 2 minutes pour noter tes ressentis dans l'app.",
+            ['type' => 'bilan', 'event_id' => $row['event_id']]
         );
         logNotif($pdo, $row['player_id'], $row['event_id'], 'bilan_reminder');
         $sent++;
@@ -135,47 +141,4 @@ try {
 
 echo "[CRON] Terminé — {$sent} notification(s) envoyée(s)\n\n";
 
-// ══════════════════════════════════════════════════════════
-// FONCTIONS UTILITAIRES
-// ══════════════════════════════════════════════════════════
-
-function alreadySent(PDO $pdo, int $playerId, ?int $refId, string $type): bool {
-    $stmt = $pdo->prepare("
-        SELECT 1 FROM vt_notif_log
-        WHERE player_id = ? AND ref_id = ? AND notif_type = ?
-          AND sent_at >= DATE_SUB(NOW(), INTERVAL 48 HOUR)
-        LIMIT 1
-    ");
-    $stmt->execute([$playerId, $refId, $type]);
-    return (bool) $stmt->fetch();
-}
-
-function logNotif(PDO $pdo, int $playerId, ?int $refId, string $type): void {
-    $pdo->prepare("INSERT INTO vt_notif_log (player_id, ref_id, notif_type, sent_at) VALUES (?, ?, ?, NOW())")
-        ->execute([$playerId, $refId, $type]);
-}
-
-function sendPush(array $osIds, string $title, string $body): void {
-    if (empty($osIds)) return;
-    $payload = json_encode([
-        'app_id'             => OS_APP_ID,
-        'include_player_ids' => array_values($osIds),
-        'headings'           => ['en' => $title, 'fr' => $title],
-        'contents'           => ['en' => $body,  'fr' => $body],
-        'android_accent_color' => 'FFFFCC00',
-    ]);
-    $ch = curl_init('https://onesignal.com/api/v1/notifications');
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST           => true,
-        CURLOPT_POSTFIELDS     => $payload,
-        CURLOPT_HTTPHEADER     => [
-            'Content-Type: application/json',
-            'Authorization: Bearer ' . OS_API_KEY,
-        ],
-        CURLOPT_TIMEOUT        => 8,
-    ]);
-    $result = curl_exec($ch);
-    curl_close($ch);
-    echo "    [OneSignal] " . ($result ?: 'no response') . "\n";
-}
+// Les fonctions alreadySent, logNotif et sendPush sont maintenant dans functions.php

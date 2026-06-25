@@ -8,28 +8,25 @@ interface Formulaire {
 
 interface EvalSelectorProps {
   API: string;
+  user: any;
   onSelect: (id: number, name: string) => void;
   onViewStats: (id: number, name: string) => void;
 }
 
-export default function EvalSelector({ API, onSelect, onViewStats }: EvalSelectorProps) {
+export default function EvalSelector({ API, user, onSelect, onViewStats }: EvalSelectorProps) {
   const [forms, setForms] = useState<Formulaire[]>([]);
   const [loading, setLoading] = useState(true);
-  
+
   useEffect(() => {
-    fetch(`${API}?action=get_all_forms&cb=${Date.now()}`)
+    const teamIds = (user?.all_teams ?? []).map((t: any) => t.id).join(',');
+    fetch(`${API}?action=get_team_forms&team_ids=${teamIds}&cb=${Date.now()}`)
       .then(r => r.json())
       .then(data => {
-        if (Array.isArray(data)) {
-          setForms(data);
-        }
+        if (Array.isArray(data)) setForms(data);
         setLoading(false);
       })
-      .catch((err) => {
-        console.error("Erreur chargement formulaires:", err);
-        setLoading(false);
-      });
-  }, [API]);
+      .catch(() => setLoading(false));
+  }, [API, user]);
 
   if (loading) return <div className="loader" style={{color: '#ffcc00', textAlign: 'center', marginTop: '50px'}}>Chargement des thèmes...</div>;
 

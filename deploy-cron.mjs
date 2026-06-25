@@ -19,6 +19,7 @@ const FTP = {
 const FILES = [
   { src: './public/cron_notifications.php', dest: 'cron_notifications.php' },
   { src: './public/apivolley.php',          dest: 'api_volley.php'         },
+  { src: './public/functions.php',          dest: 'functions.php'          },
 ];
 
 const TMP_DIR = './.tmp-server';
@@ -32,7 +33,8 @@ for (const f of FILES) {
 const ftpDeploy = new FtpDeploy();
 ftpDeploy.on('uploaded', i => console.log(`  ↑ ${i.filename}`));
 
-console.log('\n🚀 Déploiement API + Cron → /htdocs/API/\n');
+console.log('\n🚀 Déploiement API + Cron → /htdocs/API/');
+console.log(`   Fichiers : ${FILES.map(f => f.dest).join(', ')}\n`);
 
 try {
   await ftpDeploy.deploy({

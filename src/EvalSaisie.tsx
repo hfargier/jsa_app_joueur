@@ -1,12 +1,9 @@
 import { useState, useEffect } from 'react';
-import { 
-  LineChart, Line, XAxis, YAxis, CartesianGrid, 
-  Tooltip, ResponsiveContainer, Legend 
-} from 'recharts';
-
+import confetti from 'canvas-confetti';
 import './Evaluation.css';
+import './BilanSaisie.css'; // réutilise les styles de sliders
 
-interface EvalStatsProps {
+interface EvalSaisieProps {
   user: any;
   formId: number;
   formName: string;
@@ -14,88 +11,131 @@ interface EvalStatsProps {
   onBack: () => void;
 }
 
-export default function EvalStats({ user, formId, formName, API, onBack }: EvalStatsProps) {
-  const [stats, setStats] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+interface Critere {
+  id: number;
+  nom_critere: string;
+  categorie: string;
+}
 
+const getSliderColor = (val: number) => `hsl(${val * 12}, 100%, 50%)`;
 
+export default function EvalSaisie({ user, formId, formName, API, onBack }: EvalSaisieProps) {
+  const [criteria, setCriteria] = useState<Critere[]>([]);
+  const [notes, setNotes]       = useState<Record<number, number>>({});
+  const [loading, setLoading]   = useState(true);
+  const [saving, setSaving]     = useState(false);
+
+  // Charger les critères du formulaire
   useEffect(() => {
-    // Utilisation du Cache Buster pour éviter les données fantômes
-    fetch(`${API}?action=get_eval_stats&player_id=${user.id}&form_id=${formId}&cb=${Date.now()}`)
+    setLoading(true);
+    fetch(`${API}?action=get_form_criteria&form_id=${formId}&cb=${Date.now()}`)
       .then(r => r.json())
       .then(data => {
-        // --- PROTECTION CONTRE LE CRASH .SLICE ---
-        // On vérifie que data est bien un tableau avant de l'injecter dans Recharts
         if (Array.isArray(data)) {
-          setStats(data);
-        } else {
-          console.error("Données reçues invalides (Attendu: Array) :", data);
-          setStats([]); // Évite que le graphique ne plante
+          setCriteria(data);
+          // Initialiser tous les curseurs à 5
+          const init: Record<number, number> = {};
+          data.forEach((c: Critere) => { init[c.id] = 5; });
+          setNotes(init);
         }
-        setLoading(false);
       })
-      .catch(err => {
-        console.error("Erreur API Stats:", err);
-        setStats([]);
-        setLoading(false);
-      });
-  }, [formId, API, user.id]);
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [formId, API]);
 
-  if (loading) return <div className="loader" style={{textAlign: 'center', padding: '50px', color: 'var(--jsa-yellow)'}}>Analyse des données...</div>;
+  const handleSubmit = async () => {
+    if (criteria.length === 0) return;
+    setSaving(true);
+    try {
+      const payload = {
+        action:    'save_multiple_notes',
+        player_id: user.id,
+        notes:     Object.entries(notes).map(([critere_id, note]) => ({
+          critere_id: parseInt(critere_id),
+          note,
+        })),
+      };
+      const res    = await fetch(API, { method: 'POST', body: JSON.stringify(payload) });
+      const result = await res.json();
+      if (result.status === 'success') {
+        confetti({ particleCount: 120, spread: 65, origin: { y: 0.6 }, colors: ['#ffcc00', '#fff', '#000'] });
+        onBack();
+      }
+    } catch { /* silencieux */ }
+    finally  { setSaving(false); }
+  };
+
+  if (loading) return (
+    <div className="loader" style={{ textAlign: 'center', padding: '60px', color: 'var(--jsa-yellow)' }}>
+      Chargement du formulaire…
+    </div>
+  );
+
+  if (criteria.length === 0) return (
+    <div className="container view-fade">
+      <div className="card" style={{ textAlign: 'center', padding: '40px' }}>
+        <p style={{ color: '#555' }}>Aucun critère dans ce formulaire.</p>
+        <button className="btn-submit" style={{ marginTop: 20 }} onClick={onBack}>Retour</button>
+      </div>
+    </div>
+  );
+
+  // Grouper les critères par catégorie
+  const grouped = criteria.reduce<Record<string, Critere[]>>((acc, c) => {
+    const cat = c.categorie || 'Général';
+    if (!acc[cat]) acc[cat] = [];
+    acc[cat].push(c);
+    return acc;
+  }, {});
 
   return (
-    <div className="container view-fade">
+    <div className={`container view-fade ${saving ? 'interface-busy' : ''}`}>
       <div className="card">
-        <div style={{ display: 'flex', alignItems: 'center', marginBottom: '30px', gap: '15px' }}>
-          <button onClick={onBack} className="btn-back-circle">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-              <line x1="19" y1="12" x2="5" y2="12"></line>
-              <polyline points="12 19 5 12 12 5"></polyline>
+        {/* HEADER */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 24 }}>
+          <button className="btn-back-circle" onClick={onBack}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
             </svg>
           </button>
-          <h2 style={{ margin: 0, fontSize: '1.4rem', color: 'var(--jsa-yellow)' }}>Progrès : {formName}</h2>
+          <h2 style={{ margin: 0, fontSize: '1rem', color: 'var(--jsa-yellow)', textTransform: 'uppercase', fontWeight: 900 }}>
+            {formName}
+          </h2>
         </div>
 
-        {/* --- PROTECTION CONTRE L'ERREUR DE WIDTH/HEIGHT ---
-            On force une hauteur de 350px sur le conteneur pour que Recharts puisse se dessiner. */}
-        <div className="chart-container" style={{ width: '100%', height: '350px', marginTop: '20px' }}>
-          {stats.length > 0 ? (
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={stats} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#222" vertical={false} />
-                <XAxis 
-                  dataKey="date_note" 
-                  stroke="#555" 
-                  fontSize={10}
-                  tickFormatter={(val) => new Date(val).toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit'})}
+        {/* CRITÈRES GROUPÉS PAR CATÉGORIE */}
+        {Object.entries(grouped).map(([cat, items]) => (
+          <div key={cat} style={{ marginBottom: 28 }}>
+            <p className="section-title-light" style={{ marginBottom: 16 }}>{cat}</p>
+
+            {items.map(c => (
+              <div key={c.id} className="slider-row">
+                <div className="slider-header">
+                  <label className="form-title-light" style={{ margin: 0 }}>
+                    {c.nom_critere}
+                  </label>
+                  <span className="slider-score" style={{ color: getSliderColor(notes[c.id] ?? 5) }}>
+                    {notes[c.id] ?? 5}
+                    <span style={{ fontSize: '0.65rem', color: '#666', fontWeight: 600 }}>/10</span>
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="1"
+                  max="10"
+                  value={notes[c.id] ?? 5}
+                  style={{ '--thumb-color': getSliderColor(notes[c.id] ?? 5) } as React.CSSProperties}
+                  onChange={e => setNotes(prev => ({ ...prev, [c.id]: parseInt(e.target.value) }))}
                 />
-                <YAxis stroke="#555" domain={[0, 10]} ticks={[0, 2, 4, 6, 8, 10]} />
-                <Tooltip 
-                  contentStyle={{ background: '#111', border: '1px solid #333', borderRadius: '8px', fontSize: '12px' }}
-                  itemStyle={{ fontWeight: 'bold' }}
-                />
-                <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px' }} />
-                
-                {/* Ligne de progression principale */}
-                <Line 
-                  type="monotone" 
-                  dataKey="note" 
-                  name="Score" 
-                  stroke="var(--jsa-yellow)" 
-                  strokeWidth={4} 
-                  dot={{ r: 4, fill: 'var(--jsa-yellow)', strokeWidth: 2 }}
-                  activeDot={{ r: 7, stroke: '#000', strokeWidth: 2 }}
-                  animationDuration={1500}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          ) : (
-            <div className="empty-stats" style={{ textAlign: 'center', color: '#666', paddingTop: '100px' }}>
-              <p>Aucune donnée pour le moment.</p>
-              <p style={{ fontSize: '0.8rem' }}>Tes évaluations apparaîtront ici après tes premières saisies.</p>
-            </div>
-          )}
-        </div>
+              </div>
+            ))}
+          </div>
+        ))}
+
+        <button className="btn-submit" onClick={handleSubmit} disabled={saving}>
+          {saving ? 'Enregistrement…' : '✓ Valider mon auto-évaluation'}
+        </button>
       </div>
     </div>
   );

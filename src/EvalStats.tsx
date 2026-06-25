@@ -72,9 +72,23 @@ export default function EvalStats({ user, formId, formName, API, onBack }: EvalS
       fetch(`${API}?action=get_history_by_criterion&player_id=${user.id}&critere_id=${selectedCritId}&cb=${Date.now()}`)
         .then((r) => r.json())
         .then((data) => {
-          setHistory(Array.isArray(data) ? data : []);
+          let historyData = Array.isArray(data) ? data : [];
+          // Dédupliquer par date_saisie (garder le dernier enregistrement du même jour)
+          const uniqueByDate = new Map();
+          historyData.forEach(item => {
+            const date = (item.date_saisie ?? '').split(' ')[0]; // Récupérer juste la date
+            if (date) uniqueByDate.set(date, item);
+          });
+          historyData = Array.from(uniqueByDate.values()).sort((a, b) =>
+            new Date(a.date_saisie).getTime() - new Date(b.date_saisie).getTime()
+          );
+          console.log(`[DEBUG] Historique pour critère ${selectedCritId} (${historyData.length} points):`, historyData);
+          setHistory(historyData);
         })
-        .catch(() => setHistory([]));
+        .catch((err) => {
+          console.error(`[DEBUG] Erreur chargement historique:`, err);
+          setHistory([]);
+        });
     }
   }, [selectedCritId, user.id, API]);
 
@@ -137,7 +151,24 @@ export default function EvalStats({ user, formId, formName, API, onBack }: EvalS
             border: '1px solid #222'
           }}
         >
-          {history.length > 0 ? (
+          {history.length === 0 ? (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#444', fontSize: '0.8rem' }}>
+              Aucune donnée pour ce critère.
+            </div>
+          ) : history.length === 1 ? (
+            /* Un seul point → afficher la valeur sans graphique */
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 8 }}>
+              <span style={{ fontSize: '3rem', fontWeight: 900, color: 'var(--jsa-yellow)', lineHeight: 1 }}>
+                {history[0].note}<small style={{ fontSize: '1rem', color: '#666' }}>/10</small>
+              </span>
+              <span style={{ fontSize: '0.7rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                {(() => { const dateStr = history[0].date_saisie ?? ''; const p = dateStr.split(' ')[0].split('-'); return p.length > 2 ? `${p[2]}/${p[1]}/${p[0]}` : ''; })()}
+              </span>
+              <span style={{ fontSize: '0.72rem', color: '#333', fontStyle: 'italic', marginTop: 8 }}>
+                Évalue-toi une deuxième fois pour voir ta progression 📈
+              </span>
+            </div>
+          ) : (
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={history} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#222" vertical={false} />
@@ -166,10 +197,6 @@ export default function EvalStats({ user, formId, formName, API, onBack }: EvalS
                 />
               </LineChart>
             </ResponsiveContainer>
-          ) : (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#444', fontSize: '0.8rem' }}>
-               Aucune donnée pour ce critère.
-            </div>
           )}
         </div>
       </div>

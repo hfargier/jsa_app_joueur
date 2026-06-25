@@ -14,6 +14,9 @@ header("Cache-Control: no-cache, no-store, must-revalidate");
 header("Pragma: no-cache");
 header("Expires: 0");
 
+// Inclure les fonctions utilitaires partagées
+require_once 'functions.php';
+
 $json = file_get_contents('php://input');
 $data = json_decode($json, true);
 
@@ -89,10 +92,6 @@ try {
     }
 } catch (Exception $e) { /* table non encore disponible */ }
 
-// --- ONESIGNAL CONFIG ---
-define('ONESIGNAL_APP_ID',  '9dfaa6be-7e40-4370-8eaa-5b1642f60b6b');
-define('ONESIGNAL_API_KEY', 'os_v2_app_tx5knpt6ibbxbdvklmlef5qlnmbflpogkpuununuqabu62v6a43q2wlx6lso2j7ke3ewz2ywn4s7mwuhtvsfxzpe7mwo7mniphfnfba');
-
 // Ajouter colonne onesignal_id si elle n'existe pas (compatible MySQL 5.x)
 try {
     $cols = $pdo->query("SHOW COLUMNS FROM vt_players LIKE 'onesignal_id'")->fetchAll();
@@ -100,68 +99,6 @@ try {
         $pdo->exec("ALTER TABLE vt_players ADD COLUMN onesignal_id VARCHAR(100) NULL");
     }
 } catch (Exception $e) { /* ignore */ }
-
-/**
- * Envoie une push notification via OneSignal REST API
- * $playerOsIds : array de onesignal_id (subscription IDs)
- */
-function sendPush(array $playerOsIds, string $title, string $message, array $data = []): array {
-    if (empty($playerOsIds)) return ['error' => 'no_ids'];
-    if (ONESIGNAL_API_KEY === 'REMPLACE_PAR_TA_REST_API_KEY') return ['error' => 'no_api_key'];
-
-    $body = [
-        'app_id'             => ONESIGNAL_APP_ID,
-        'include_player_ids' => array_values($playerOsIds),
-        'headings'           => ['en' => $title, 'fr' => $title],
-        'contents'           => ['en' => $message, 'fr' => $message],
-        'android_accent_color' => 'FFFFCC00',
-    ];
-    // Ajouter data seulement si non vide (doit être un objet JSON, pas un tableau)
-    if (!empty($data)) $body['data'] = (object) $data;
-
-    $payload = json_encode($body);
-
-    $ch = curl_init('https://onesignal.com/api/v1/notifications');
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST           => true,
-        CURLOPT_POSTFIELDS     => $payload,
-        CURLOPT_HTTPHEADER     => [
-            'Content-Type: application/json',
-            'Authorization: Bearer ' . ONESIGNAL_API_KEY,
-        ],
-        CURLOPT_TIMEOUT => 8,
-    ]);
-    $response = curl_exec($ch);
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-
-    return ['http_code' => $httpCode, 'response' => json_decode($response, true)];
-}
-
-/**
- * Récupère les onesignal_id des joueurs d'une équipe
- */
-function getTeamOsIds(PDO $pdo, int $teamId): array {
-    $stmt = $pdo->prepare(
-        "SELECT p.onesignal_id FROM vt_players p
-         JOIN vt_player_teams pt ON pt.player_id = p.id
-         WHERE pt.team_id = ? AND p.onesignal_id IS NOT NULL"
-    );
-    $stmt->execute([$teamId]);
-    return $stmt->fetchAll(PDO::FETCH_COLUMN);
-}
-
-function writeLog($pdo, $action, $status, $message = '', $payload = null) {
-    try {
-        $stmt = $pdo->prepare("INSERT INTO JSA_LOGS (user_id, action_name, status, message, payload, ip_address, browser_agent) VALUES (?, ?, ?, ?, ?, ?, ?)");
-        $userId = $payload['player_id'] ?? ($_GET['player_id'] ?? ($payload['user']['id'] ?? null));
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
-        $agent = $_SERVER['HTTP_USER_AGENT'] ?? 'Inconnu';
-        $jsonPayload = $payload ? json_encode($payload) : null;
-        $stmt->execute([$userId, $action, $status, $message, $jsonPayload, $ip, $agent]);
-    } catch (Exception $e) {}
-}
 
 if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
     http_response_code(200);
@@ -214,7 +151,39 @@ if ($method == 'GET') {
 
             case 'get_all_forms':
             case 'fetchModeles':
-                $res = $pdo->query("SELECT id, nom_formulaire FROM JSA_JOUEUR_EVAL_FORMULAIRE ORDER BY id ASC")->fetchAll();
+                // Ajouter colonne visible si elle n'existe pas
+                $cols = array_column($pdo->query("SHOW COLUMNS FROM JSA_JOUEUR_EVAL_FORMULAIRE")->fetchAll(), 'Field');
+                if (!in_array('visible', $cols)) {
+                    $pdo->exec("ALTER TABLE JSA_JOUEUR_EVAL_FORMULAIRE ADD COLUMN visible TINYINT(1) NOT NULL DEFAULT 1");
+                }
+                if (!in_array('team_id', $cols)) {
+                    $pdo->exec("ALTER TABLE JSA_JOUEUR_EVAL_FORMULAIRE ADD COLUMN team_id INT NULL");
+                }
+                $res = $pdo->query("SELECT id, nom_formulaire, visible, team_id FROM JSA_JOUEUR_EVAL_FORMULAIRE ORDER BY id ASC")->fetchAll();
+                echo json_encode($res);
+                break;
+
+            case 'get_team_forms':
+                // Ajouter colonnes team_id et visible si elles n'existent pas
+                $cols = array_column($pdo->query("SHOW COLUMNS FROM JSA_JOUEUR_EVAL_FORMULAIRE")->fetchAll(), 'Field');
+                if (!in_array('team_id', $cols)) {
+                    $pdo->exec("ALTER TABLE JSA_JOUEUR_EVAL_FORMULAIRE ADD COLUMN team_id INT NULL");
+                }
+                if (!in_array('visible', $cols)) {
+                    $pdo->exec("ALTER TABLE JSA_JOUEUR_EVAL_FORMULAIRE ADD COLUMN visible TINYINT(1) NOT NULL DEFAULT 1");
+                }
+
+                // Récupérer les IDs d'équipes du joueur
+                $teamIds = array_filter(array_map('intval', explode(',', $_GET['team_ids'] ?? '')));
+
+                if (empty($teamIds)) {
+                    // Aucune équipe : formulaires globaux (team_id NULL) et visibles
+                    $res = $pdo->query("SELECT id, nom_formulaire FROM JSA_JOUEUR_EVAL_FORMULAIRE WHERE visible = 1 AND team_id IS NULL ORDER BY id ASC")->fetchAll();
+                } else {
+                    // Formulaires globaux (team_id NULL) OU liés à une des équipes du joueur
+                    $in = implode(',', $teamIds);
+                    $res = $pdo->query("SELECT id, nom_formulaire FROM JSA_JOUEUR_EVAL_FORMULAIRE WHERE visible = 1 AND (team_id IS NULL OR team_id IN ($in)) ORDER BY id ASC")->fetchAll();
+                }
                 echo json_encode($res);
                 break;
 
@@ -262,21 +231,26 @@ if ($method == 'GET') {
           case 'get_history_by_criterion':
                 $player_id = intval($_GET['player_id'] ?? 0);
                 $critere_id = intval($_GET['critere_id'] ?? 0);
-                
-                // On récupère les notes pour UN critère précis
-                // Utilisation des vrais noms de table/colonnes vus sur phpMyAdmin
-                $sql = "SELECT note, date_saisie 
-                        FROM JSA_JOUEUR_EVAL_NOTE 
-                        WHERE player_id = ? 
-                        AND critere_id = ? 
+
+                // Récupère la dernière note de chaque jour pour éviter les doublons
+                $sql = "SELECT MAX(id) as id FROM JSA_JOUEUR_EVAL_NOTE
+                        WHERE player_id = ? AND critere_id = ?
+                        GROUP BY DATE(date_saisie)
                         ORDER BY date_saisie ASC";
-                        
+
                 $stmt = $pdo->prepare($sql);
                 $stmt->execute([$player_id, $critere_id]);
-                $res = $stmt->fetchAll();
-                
-                // On force le format JSON même si le tableau est vide
-                echo json_encode($res ? $res : []);
+                $ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+                $res = [];
+                if (!empty($ids)) {
+                    $placeholders = implode(',', $ids);
+                    $query = "SELECT note, date_saisie FROM JSA_JOUEUR_EVAL_NOTE
+                              WHERE id IN ($placeholders) ORDER BY date_saisie ASC";
+                    $res = $pdo->query($query)->fetchAll();
+                }
+
+                echo json_encode($res ?: []);
                 break;
                 
             // ── MÉTRIQUES PERF (liste pour joueur + admin) ────────
@@ -452,7 +426,8 @@ if ($method == 'POST') {
                         sendPush(
                             $osIds,
                             "{$type} ajouté — {$date} à {$heure}",
-                            "Un nouvel événement a été planifié. Va dans Mon Planning pour confirmer ta présence !"
+                            "Un nouvel événement a été planifié. Va dans Mon Planning pour confirmer ta présence !",
+                            ['type' => 'event', 'event_id' => $newEventId]
                         );
                     }
                 }
@@ -470,7 +445,7 @@ if ($method == 'POST') {
                     $allIds = array_merge($allIds, getTeamOsIds($pdo, $tid));
                 }
                 $allIds = array_unique($allIds);
-                if (!empty($allIds)) sendPush($allIds, $title, $message);
+                if (!empty($allIds)) sendPush($allIds, $title, $message, ['type' => 'evaluation']);
                 echo json_encode(["status" => "success", "notified" => count($allIds)]);
                 break;
 
@@ -503,7 +478,8 @@ if ($method == 'POST') {
                         sendPush(
                             [$row['onesignal_id']],
                             '🏐 JSA — Réponds à tes événements !',
-                            "{$row['prenom']}, tu as {$row['pending_count']} événement(s) sans réponse."
+                            "{$row['prenom']}, tu as {$row['pending_count']} événement(s) sans réponse.",
+                            ['type' => 'event']
                         );
                         $sent++;
                     }
@@ -612,6 +588,12 @@ if ($method == 'POST') {
                 break;
 
             // ── ADMIN : FORMULAIRES D'ÉVALUATION ─────────────────────
+            case 'toggle_form_visible':
+                $stmt = $pdo->prepare("UPDATE JSA_JOUEUR_EVAL_FORMULAIRE SET visible = ? WHERE id = ?");
+                $success = $stmt->execute([intval($data['visible']), intval($data['id'])]);
+                echo json_encode(["status" => $success ? "success" : "error"]);
+                break;
+
             case 'add_criterion':
                 $stmt = $pdo->prepare("INSERT INTO JSA_JOUEUR_EVAL (formulaire_id, nom_critere, categorie) VALUES (?, ?, ?)");
                 $success = $stmt->execute([intval($data['form_id']), $data['nom_critere'], $data['categorie'] ?? 'Technique']);
@@ -630,7 +612,8 @@ if ($method == 'POST') {
                         sendPush(
                             $osIds,
                             '📊 Nouveau formulaire d\'auto-évaluation',
-                            "Un nouveau formulaire \"{$data['nom_formulaire']}\" est disponible. Évalue-toi maintenant !"
+                            "Un nouveau formulaire \"{$data['nom_formulaire']}\" est disponible. Évalue-toi maintenant !",
+                            ['type' => 'evaluation', 'form_id' => $formId]
                         );
                     }
                 }
