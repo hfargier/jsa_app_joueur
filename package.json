@@ -9,6 +9,7 @@
     "deploy": "npm run build && node deploy.mjs",
     "deploy:sw": "node deploy-sw.mjs",
     "deploy:api": "node deploy-api.mjs",
+    "deploy:api:https": "node deploy-api-https.mjs",
     "deploy:cron": "node deploy-cron.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
